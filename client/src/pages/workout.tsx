@@ -7,6 +7,7 @@ import { WorkoutTabs } from "@/components/WorkoutTabs";
 import { ExerciseCard } from "@/components/ExerciseCard";
 import { RestTimerModal } from "@/components/RestTimerModal";
 import { BottomNavigation } from "@/components/BottomNavigation";
+import { SwipeableWorkoutCard } from "@/components/SwipeableWorkoutCard";
 import { useWorkoutTimer } from "@/hooks/useTimer";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -33,6 +34,12 @@ export default function WorkoutPage() {
 
   // Get current workout
   const currentWorkout = workouts?.find(w => w.day === activeDay);
+
+  // Fetch in-progress sessions for swipe-to-delete
+  const { data: inProgressSessions } = useQuery<WorkoutSession[]>({
+    queryKey: ['/api/workout-sessions'],
+    enabled: !currentSession // Only fetch when no current session
+  });
 
   // Create workout session mutation
   const createSessionMutation = useMutation({
@@ -70,6 +77,21 @@ export default function WorkoutPage() {
     onSuccess: (session: WorkoutSession) => {
       setCurrentSession(session);
       queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
+    }
+  });
+
+  // Delete workout session mutation
+  const deleteSessionMutation = useMutation({
+    mutationFn: async (sessionId: number) => {
+      const response = await apiRequest('DELETE', `/api/workout-sessions/${sessionId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
+      toast({
+        title: "Workout Deleted",
+        description: "The workout session has been removed"
+      });
     }
   });
 
@@ -276,6 +298,71 @@ export default function WorkoutPage() {
                   </Button>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* In-Progress Workouts Section */}
+          {!currentSession && inProgressSessions && inProgressSessions.length > 0 && (
+            <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
+              <div className="p-4 border-b border-border">
+                <h3 className="text-lg font-semibold text-card-foreground">In Progress</h3>
+                <p className="text-sm text-muted-foreground">Swipe left to delete</p>
+              </div>
+              
+              <div className="divide-y divide-border">
+                {inProgressSessions
+                  .filter(session => !session.completed)
+                  .map(session => {
+                    const workout = workouts?.find(w => w.id === session.workoutId);
+                    if (!workout) return null;
+
+                    const progress = calculateWorkoutProgress(session.exercises);
+                    const volume = calculateTotalVolume(session.exercises);
+
+                    return (
+                      <SwipeableWorkoutCard
+                        key={session.id}
+                        onDelete={() => deleteSessionMutation.mutate(session.id)}
+                        disabled={deleteSessionMutation.isPending}
+                      >
+                        <div 
+                          className="p-4 hover:bg-accent/50 cursor-pointer transition-colors"
+                          onClick={() => {
+                            setCurrentSession(session);
+                            setSessionExercises(session.exercises);
+                            startWorkout();
+                          }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-medium text-card-foreground">{workout.name}</h4>
+                                <span className="text-sm text-muted-foreground">
+                                  {formatDuration(session.duration)}
+                                </span>
+                              </div>
+                              
+                              <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                                <span>{progress.completedExercises}/{progress.totalExercises} exercises</span>
+                                <span>{progress.completedSets} sets</span>
+                                <span>{volume.toLocaleString()} kg</span>
+                              </div>
+                              
+                              <div className="mt-2">
+                                <div className="bg-muted rounded-full h-2">
+                                  <div 
+                                    className="bg-primary h-2 rounded-full transition-all"
+                                    style={{ width: `${progress.percentage}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </SwipeableWorkoutCard>
+                    );
+                  })}
+              </div>
             </div>
           )}
 

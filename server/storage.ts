@@ -12,6 +12,7 @@ export interface IStorage {
   getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]>;
   createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession>;
   updateWorkoutSession(id: number, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined>;
+  deleteWorkoutSession(id: number): Promise<boolean>;
   
   getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
 }
@@ -233,6 +234,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workoutSessions.id, id))
       .returning();
     return updatedSession || undefined;
+  }
+
+  async deleteWorkoutSession(id: number): Promise<boolean> {
+    const result = await db.delete(workoutSessions).where(eq(workoutSessions.id, id));
+    return result.count > 0;
   }
 
   async getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined> {
