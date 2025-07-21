@@ -34,10 +34,10 @@ export default function HistoryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-white shadow-sm">
+      <header className="bg-card shadow-sm">
         <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl font-bold text-gray-900">Workout History</h1>
-          <p className="text-gray-600">Review your past workouts</p>
+          <h1 className="text-2xl font-bold text-card-foreground">Workout History</h1>
+          <p className="text-muted-foreground">Review your past workouts</p>
         </div>
       </header>
 

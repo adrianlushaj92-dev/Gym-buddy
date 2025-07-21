@@ -14,7 +14,7 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts }: WorkoutTabsPro
   ];
 
   return (
-    <nav className="bg-white shadow-sm border-b sticky top-16 z-40">
+    <nav className="bg-card shadow-sm border-b border-border sticky top-16 z-40">
       <div className="container mx-auto px-4">
         <div className="flex space-x-0">
           {workoutLabels.map(({ day, label }) => (
@@ -23,13 +23,13 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts }: WorkoutTabsPro
               className={cn(
                 "flex-1 py-4 px-2 text-center font-medium transition-all",
                 activeDay === day 
-                  ? "text-primary border-b-2 border-primary bg-blue-50" 
-                  : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                  ? "text-primary border-b-2 border-primary bg-muted" 
+                  : "text-muted-foreground hover:text-primary hover:bg-muted"
               )}
               onClick={() => onDaySelect(day)}
             >
               <div className="text-sm">Day {day}</div>
-              <div className="text-xs text-gray-600">{label}</div>
+              <div className="text-xs text-muted-foreground">{label}</div>
             </button>
           ))}
         </div>

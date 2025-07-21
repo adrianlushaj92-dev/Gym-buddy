@@ -210,13 +210,13 @@ export default function WorkoutPage() {
       />
 
       {/* Workout Progress */}
-      <div className="bg-white shadow-sm">
+      <div className="bg-card shadow-sm">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center space-x-3">
-              <span className="text-gray-600">Today's Progress:</span>
+              <span className="text-muted-foreground">Today's Progress:</span>
               <div className="flex items-center space-x-2">
-                <div className="w-24 bg-gray-200 rounded-full h-2">
+                <div className="w-24 bg-muted rounded-full h-2">
                   <div 
                     className="bg-success h-2 rounded-full transition-all"
                     style={{ width: `${progress.percentage}%` }}
@@ -227,7 +227,7 @@ export default function WorkoutPage() {
                 </span>
               </div>
             </div>
-            <div className="text-gray-500">{formatDuration(duration)}</div>
+            <div className="text-muted-foreground">{formatDuration(duration)}</div>
           </div>
         </div>
       </div>
@@ -236,32 +236,32 @@ export default function WorkoutPage() {
         <div className="space-y-4">
           {/* Workout Day Header */}
           {currentWorkout && (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <div className="bg-card rounded-xl shadow-sm p-6 border border-border">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">{currentWorkout.name}</h2>
-                  <p className="text-gray-600 text-sm">Today • Week 3, Day {currentWorkout.day}</p>
+                  <h2 className="text-2xl font-bold text-card-foreground">{currentWorkout.name}</h2>
+                  <p className="text-muted-foreground text-sm">Today • Week 3, Day {currentWorkout.day}</p>
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold text-primary">
                     {currentWorkout.exercises[0]?.lastWeight || 0} kg
                   </div>
-                  <div className="text-xs text-gray-500">Last session</div>
+                  <div className="text-xs text-muted-foreground">Last session</div>
                 </div>
               </div>
               
               <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="bg-blue-50 rounded-lg p-3">
+                <div className="bg-muted rounded-lg p-3">
                   <div className="text-lg font-bold text-primary">{progress.completedExercises}</div>
-                  <div className="text-xs text-gray-600">Exercises</div>
+                  <div className="text-xs text-muted-foreground">Exercises</div>
                 </div>
-                <div className="bg-green-50 rounded-lg p-3">
+                <div className="bg-muted rounded-lg p-3">
                   <div className="text-lg font-bold text-success">{progress.completedSets}</div>
-                  <div className="text-xs text-gray-600">Total Sets</div>
+                  <div className="text-xs text-muted-foreground">Total Sets</div>
                 </div>
-                <div className="bg-orange-50 rounded-lg p-3">
+                <div className="bg-muted rounded-lg p-3">
                   <div className="text-lg font-bold text-secondary">{totalVolume.toLocaleString()}</div>
-                  <div className="text-xs text-gray-600">Volume (kg)</div>
+                  <div className="text-xs text-muted-foreground">Volume (kg)</div>
                 </div>
               </div>
 

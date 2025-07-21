@@ -35,10 +35,10 @@ export default function ProgressPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-white shadow-sm">
+      <header className="bg-card shadow-sm">
         <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl font-bold text-gray-900">Progress</h1>
-          <p className="text-gray-600">Track your fitness journey</p>
+          <h1 className="text-2xl font-bold text-card-foreground">Progress</h1>
+          <p className="text-muted-foreground">Track your fitness journey</p>
         </div>
       </header>
 
@@ -54,8 +54,8 @@ export default function ProgressPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-gray-900">{totalWorkouts}</div>
-                <p className="text-xs text-gray-600">All time</p>
+                <div className="text-2xl font-bold text-card-foreground">{totalWorkouts}</div>
+                <p className="text-xs text-muted-foreground">All time</p>
               </CardContent>
             </Card>
 
@@ -67,10 +67,10 @@ export default function ProgressPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-gray-900">
+                <div className="text-2xl font-bold text-card-foreground">
                   {(totalVolume / 1000).toFixed(1)}K
                 </div>
-                <p className="text-xs text-gray-600">kg lifted</p>
+                <p className="text-xs text-muted-foreground">kg lifted</p>
               </CardContent>
             </Card>
           </div>
@@ -87,19 +87,19 @@ export default function ProgressPage() {
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
                   <div className="text-lg font-bold text-primary">{thisWeekSessions.length}</div>
-                  <div className="text-xs text-gray-600">Workouts</div>
+                  <div className="text-xs text-muted-foreground">Workouts</div>
                 </div>
                 <div>
                   <div className="text-lg font-bold text-secondary">
                     {thisWeekSessions.reduce((sum, s) => sum + calculateTotalVolume(s.exercises), 0).toLocaleString()}
                   </div>
-                  <div className="text-xs text-gray-600">Volume</div>
+                  <div className="text-xs text-muted-foreground">Volume</div>
                 </div>
                 <div>
                   <div className="text-lg font-bold text-success">
                     {formatDuration(avgDuration)}
                   </div>
-                  <div className="text-xs text-gray-600">Avg Time</div>
+                  <div className="text-xs text-muted-foreground">Avg Time</div>
                 </div>
               </div>
             </CardContent>
@@ -113,20 +113,20 @@ export default function ProgressPage() {
             <CardContent>
               <div className="space-y-3">
                 {completedSessions.slice(0, 10).map((session) => (
-                  <div key={session.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div key={session.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                     <div>
-                      <div className="font-medium text-sm">
+                      <div className="font-medium text-sm text-card-foreground">
                         Day {session.workoutId} Workout
                       </div>
-                      <div className="text-xs text-gray-600">
+                      <div className="text-xs text-muted-foreground">
                         {new Date(session.date).toLocaleDateString()}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-medium">
-                        {calculateTotalVolume(session.exercises).toLocaleString()} lbs
+                      <div className="text-sm font-medium text-card-foreground">
+                        {calculateTotalVolume(session.exercises).toLocaleString()} kg
                       </div>
-                      <div className="text-xs text-gray-600">
+                      <div className="text-xs text-muted-foreground">
                         {formatDuration(session.duration)}
                       </div>
                     </div>
