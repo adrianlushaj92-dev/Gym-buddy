@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWorkoutSessionSchema, insertWorkoutSchema } from "@shared/schema";
+import { insertWorkoutSessionSchema, insertWorkoutSchema, insertUserSettingsSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -103,6 +103,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(session);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch latest session" });
+    }
+  });
+
+  // Get user settings
+  app.get("/api/user-settings", async (req, res) => {
+    try {
+      const settings = await storage.getUserSettings();
+      res.json(settings);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user settings" });
+    }
+  });
+
+  // Update user settings
+  app.put("/api/user-settings", async (req, res) => {
+    try {
+      const settingsData = insertUserSettingsSchema.partial().parse(req.body);
+      const settings = await storage.updateUserSettings(settingsData);
+      res.json(settings);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid settings data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update user settings" });
     }
   });
 

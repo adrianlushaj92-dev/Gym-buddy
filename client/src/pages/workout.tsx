@@ -8,6 +8,7 @@ import { ExerciseCard } from "@/components/ExerciseCard";
 import { RestTimerModal } from "@/components/RestTimerModal";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { SwipeableWorkoutCard } from "@/components/SwipeableWorkoutCard";
+import { WeekEditor } from "@/components/WeekEditor";
 import { useWorkoutTimer } from "@/hooks/useTimer";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -262,7 +263,11 @@ export default function WorkoutPage() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-2xl font-bold text-card-foreground">{currentWorkout.name}</h2>
-                  <p className="text-muted-foreground text-sm">Today • Week 3, Day {currentWorkout.day}</p>
+                  <div className="flex items-center space-x-2">
+                    <p className="text-muted-foreground text-sm">Today • Day {currentWorkout.day}</p>
+                    <span className="text-muted-foreground text-sm">•</span>
+                    <WeekEditor />
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold text-primary">

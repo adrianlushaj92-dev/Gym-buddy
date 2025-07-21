@@ -29,6 +29,7 @@ Preferred communication style: Simple, everyday language.
 ### Database Schema
 - **Workouts Table**: Stores workout templates with exercises (JSON field)
 - **Workout Sessions Table**: Stores individual workout session data with completed exercises and sets
+- **User Settings Table**: Stores user preferences including current week number
 - **Schema Management**: Drizzle Kit for migrations and schema management
 
 ## Key Components
@@ -46,6 +47,9 @@ Preferred communication style: Simple, everyday language.
 3. **Progress Tracking**: Volume calculation and workout history analysis
 4. **Multi-Day Split**: Support for 3-day workout rotation
 5. **Real-time Updates**: Live workout timer and progress indicators
+6. **Swipe-to-Delete**: Swipe left on in-progress workouts to delete them
+7. **Week Tracking**: Editable week number to track workout progression
+8. **Empty Weight Fields**: Weight inputs start completely blank for user customization
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design
@@ -73,6 +77,9 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/workouts/:id` - Fetch specific workout
 - `POST /api/workout-sessions` - Create new workout session
 - `PUT /api/workout-sessions/:id` - Update workout session
+- `DELETE /api/workout-sessions/:id` - Delete workout session
+- `GET /api/user-settings` - Fetch user settings including current week
+- `PUT /api/user-settings` - Update user settings
 
 ## External Dependencies
 

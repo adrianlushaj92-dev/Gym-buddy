@@ -1,4 +1,4 @@
-import { workouts, workoutSessions, type Workout, type WorkoutSession, type InsertWorkout, type InsertWorkoutSession, type Exercise, type SessionExercise } from "@shared/schema";
+import { workouts, workoutSessions, userSettings, type Workout, type WorkoutSession, type UserSettings, type InsertWorkout, type InsertWorkoutSession, type InsertUserSettings, type Exercise, type SessionExercise } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -13,6 +13,9 @@ export interface IStorage {
   createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession>;
   updateWorkoutSession(id: number, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined>;
   deleteWorkoutSession(id: number): Promise<boolean>;
+  
+  getUserSettings(): Promise<UserSettings>;
+  updateUserSettings(settings: Partial<InsertUserSettings>): Promise<UserSettings>;
   
   getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
 }
@@ -238,7 +241,37 @@ export class DatabaseStorage implements IStorage {
 
   async deleteWorkoutSession(id: number): Promise<boolean> {
     const result = await db.delete(workoutSessions).where(eq(workoutSessions.id, id));
-    return result.count > 0;
+    return result.length > 0;
+  }
+
+  async getUserSettings(): Promise<UserSettings> {
+    // Get the first (and only) user settings record, or create default one
+    const [settings] = await db.select().from(userSettings).limit(1);
+    
+    if (!settings) {
+      // Create default settings if none exist
+      const [newSettings] = await db
+        .insert(userSettings)
+        .values({ currentWeek: 1 })
+        .returning();
+      return newSettings;
+    }
+    
+    return settings;
+  }
+
+  async updateUserSettings(settingsData: Partial<InsertUserSettings>): Promise<UserSettings> {
+    // Get existing settings or create default
+    const existingSettings = await this.getUserSettings();
+    
+    // Update the existing settings
+    const [updatedSettings] = await db
+      .update(userSettings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(userSettings.id, existingSettings.id))
+      .returning();
+    
+    return updatedSettings;
   }
 
   async getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined> {
