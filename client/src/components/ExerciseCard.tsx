@@ -25,13 +25,13 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
 
   const incrementValue = (setIndex: number, field: 'weight' | 'reps') => {
     const currentValue = exercise.sets[setIndex][field];
-    const increment = field === 'weight' ? 5 : 1;
+    const increment = field === 'weight' ? 2.5 : 1;
     onSetUpdate(setIndex, field, currentValue + increment);
   };
 
   const decrementValue = (setIndex: number, field: 'weight' | 'reps') => {
     const currentValue = exercise.sets[setIndex][field];
-    const decrement = field === 'weight' ? 5 : 1;
+    const decrement = field === 'weight' ? 2.5 : 1;
     const minValue = 0;
     onSetUpdate(setIndex, field, Math.max(minValue, currentValue - decrement));
   };
@@ -84,7 +84,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
           <div className="bg-blue-50 rounded-lg p-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">Last workout:</span>
-              <span className="font-medium">{exercise.sets[0]?.weight || 0} lbs × {lastPerformance}</span>
+              <span className="font-medium">{exercise.sets[0]?.weight || 0} kg × {lastPerformance}</span>
             </div>
           </div>
         )}
@@ -118,7 +118,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
                 
                 <div className="flex-1 grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">Weight (lbs)</label>
+                    <label className="text-xs text-gray-600 mb-1 block">Weight (kg)</label>
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"

@@ -244,7 +244,7 @@ export default function WorkoutPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold text-primary">
-                    {currentWorkout.exercises[0]?.lastWeight || 0} lbs
+                    {currentWorkout.exercises[0]?.lastWeight || 0} kg
                   </div>
                   <div className="text-xs text-gray-500">Last session</div>
                 </div>
@@ -261,7 +261,7 @@ export default function WorkoutPage() {
                 </div>
                 <div className="bg-orange-50 rounded-lg p-3">
                   <div className="text-lg font-bold text-secondary">{totalVolume.toLocaleString()}</div>
-                  <div className="text-xs text-gray-600">Volume (lbs)</div>
+                  <div className="text-xs text-gray-600">Volume (kg)</div>
                 </div>
               </div>
 

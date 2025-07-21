@@ -39,7 +39,7 @@ export class DatabaseStorage implements IStorage {
               name: "Squat",
               muscleGroup: "Quadriceps, Glutes",
               targetSets: 3,
-              lastWeight: 135,
+              lastWeight: 60,
               lastReps: [10, 8, 8]
             },
             {
@@ -47,7 +47,7 @@ export class DatabaseStorage implements IStorage {
               name: "Bench Press",
               muscleGroup: "Chest, Triceps",
               targetSets: 3,
-              lastWeight: 155,
+              lastWeight: 70,
               lastReps: [10, 8, 8]
             },
             {
@@ -55,7 +55,7 @@ export class DatabaseStorage implements IStorage {
               name: "Bent-Over Row",
               muscleGroup: "Back, Biceps",
               targetSets: 3,
-              lastWeight: 115,
+              lastWeight: 50,
               lastReps: [10, 8, 8]
             },
             {
@@ -63,7 +63,7 @@ export class DatabaseStorage implements IStorage {
               name: "Triceps Push-down",
               muscleGroup: "Triceps",
               targetSets: 3,
-              lastWeight: 80,
+              lastWeight: 35,
               lastReps: [12, 10, 10]
             },
             {
@@ -71,7 +71,7 @@ export class DatabaseStorage implements IStorage {
               name: "Bicep Curl",
               muscleGroup: "Biceps",
               targetSets: 3,
-              lastWeight: 30,
+              lastWeight: 15,
               lastReps: [12, 10, 10]
             }
           ]
@@ -85,7 +85,7 @@ export class DatabaseStorage implements IStorage {
               name: "Romanian Deadlift",
               muscleGroup: "Hamstrings, Glutes",
               targetSets: 3,
-              lastWeight: 135,
+              lastWeight: 60,
               lastReps: [12, 10, 8]
             },
             {
@@ -93,7 +93,7 @@ export class DatabaseStorage implements IStorage {
               name: "Lat Pulldown",
               muscleGroup: "Lats, Biceps",
               targetSets: 3,
-              lastWeight: 120,
+              lastWeight: 55,
               lastReps: [10, 8, 8]
             },
             {
@@ -101,7 +101,7 @@ export class DatabaseStorage implements IStorage {
               name: "Overhead Press",
               muscleGroup: "Shoulders, Triceps",
               targetSets: 3,
-              lastWeight: 95,
+              lastWeight: 40,
               lastReps: [10, 8, 8]
             },
             {
@@ -109,7 +109,7 @@ export class DatabaseStorage implements IStorage {
               name: "Chest Fly",
               muscleGroup: "Chest",
               targetSets: 3,
-              lastWeight: 25,
+              lastWeight: 12,
               lastReps: [12, 10, 10]
             },
             {
@@ -117,7 +117,7 @@ export class DatabaseStorage implements IStorage {
               name: "Hammer Curl",
               muscleGroup: "Biceps, Forearms",
               targetSets: 3,
-              lastWeight: 30,
+              lastWeight: 15,
               lastReps: [12, 10, 10]
             }
           ]
@@ -131,7 +131,7 @@ export class DatabaseStorage implements IStorage {
               name: "Dumbbell Lunge",
               muscleGroup: "Quadriceps, Glutes",
               targetSets: 3,
-              lastWeight: 25,
+              lastWeight: 12,
               lastReps: [10, 8, 8]
             },
             {
@@ -139,7 +139,7 @@ export class DatabaseStorage implements IStorage {
               name: "Incline Smith Machine Press",
               muscleGroup: "Upper Chest, Shoulders",
               targetSets: 3,
-              lastWeight: 135,
+              lastWeight: 60,
               lastReps: [12, 10, 8]
             },
             {
@@ -147,7 +147,7 @@ export class DatabaseStorage implements IStorage {
               name: "Seated Cable Row",
               muscleGroup: "Mid Back, Rear Delts",
               targetSets: 3,
-              lastWeight: 100,
+              lastWeight: 45,
               lastReps: [12, 10, 10]
             },
             {
@@ -155,7 +155,7 @@ export class DatabaseStorage implements IStorage {
               name: "Lateral Raise",
               muscleGroup: "Side Delts",
               targetSets: 3,
-              lastWeight: 15,
+              lastWeight: 7,
               lastReps: [15, 12, 12]
             },
             {
@@ -171,7 +171,7 @@ export class DatabaseStorage implements IStorage {
               name: "EZ-Bar Curl",
               muscleGroup: "Biceps",
               targetSets: 3,
-              lastWeight: 60,
+              lastWeight: 25,
               lastReps: [12, 10, 10]
             }
           ]

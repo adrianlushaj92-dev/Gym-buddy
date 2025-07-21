@@ -65,7 +65,7 @@ export default function HistoryPage() {
                   </div>
                   <div className="flex items-center space-x-1">
                     <Weight className="w-4 h-4" />
-                    <span>{calculateTotalVolume(session.exercises).toLocaleString()} lbs</span>
+                    <span>{calculateTotalVolume(session.exercises).toLocaleString()} kg</span>
                   </div>
                 </div>
               </CardHeader>

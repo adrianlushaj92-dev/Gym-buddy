@@ -70,7 +70,7 @@ export default function ProgressPage() {
                 <div className="text-2xl font-bold text-gray-900">
                   {(totalVolume / 1000).toFixed(1)}K
                 </div>
-                <p className="text-xs text-gray-600">lbs lifted</p>
+                <p className="text-xs text-gray-600">kg lifted</p>
               </CardContent>
             </Card>
           </div>
