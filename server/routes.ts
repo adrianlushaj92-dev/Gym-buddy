@@ -1,0 +1,97 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertWorkoutSessionSchema, insertWorkoutSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Get all workouts
+  app.get("/api/workouts", async (req, res) => {
+    try {
+      const workouts = await storage.getWorkouts();
+      res.json(workouts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch workouts" });
+    }
+  });
+
+  // Get specific workout
+  app.get("/api/workouts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const workout = await storage.getWorkout(id);
+      if (!workout) {
+        return res.status(404).json({ message: "Workout not found" });
+      }
+      res.json(workout);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch workout" });
+    }
+  });
+
+  // Create workout session
+  app.post("/api/workout-sessions", async (req, res) => {
+    try {
+      const sessionData = insertWorkoutSessionSchema.parse(req.body);
+      const session = await storage.createWorkoutSession(sessionData);
+      res.status(201).json(session);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid session data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create workout session" });
+    }
+  });
+
+  // Update workout session
+  app.put("/api/workout-sessions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const sessionData = insertWorkoutSessionSchema.partial().parse(req.body);
+      const session = await storage.updateWorkoutSession(id, sessionData);
+      if (!session) {
+        return res.status(404).json({ message: "Workout session not found" });
+      }
+      res.json(session);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid session data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update workout session" });
+    }
+  });
+
+  // Get workout sessions
+  app.get("/api/workout-sessions", async (req, res) => {
+    try {
+      const workoutId = req.query.workoutId ? parseInt(req.query.workoutId as string) : undefined;
+      
+      if (workoutId) {
+        const sessions = await storage.getWorkoutSessionsByWorkoutId(workoutId);
+        res.json(sessions);
+      } else {
+        const sessions = await storage.getWorkoutSessions();
+        res.json(sessions);
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch workout sessions" });
+    }
+  });
+
+  // Get latest session for a workout
+  app.get("/api/workouts/:id/latest-session", async (req, res) => {
+    try {
+      const workoutId = parseInt(req.params.id);
+      const session = await storage.getLatestSessionByWorkoutId(workoutId);
+      if (!session) {
+        return res.status(404).json({ message: "No sessions found for this workout" });
+      }
+      res.json(session);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch latest session" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

@@ -1,0 +1,316 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { WorkoutHeader } from "@/components/WorkoutHeader";
+import { WorkoutTabs } from "@/components/WorkoutTabs";
+import { ExerciseCard } from "@/components/ExerciseCard";
+import { RestTimerModal } from "@/components/RestTimerModal";
+import { BottomNavigation } from "@/components/BottomNavigation";
+import { useWorkoutTimer } from "@/hooks/useTimer";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { 
+  createSessionExerciseFromExercise, 
+  calculateWorkoutProgress, 
+  calculateTotalVolume,
+  formatDuration
+} from "@/lib/workoutData";
+import type { Workout, WorkoutSession, SessionExercise } from "@shared/schema";
+
+export default function WorkoutPage() {
+  const [activeDay, setActiveDay] = useState(1);
+  const [currentSession, setCurrentSession] = useState<WorkoutSession | null>(null);
+  const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
+  const [showRestTimer, setShowRestTimer] = useState(false);
+  const { duration, isActive, startWorkout, finishWorkout } = useWorkoutTimer();
+  const { toast } = useToast();
+
+  // Fetch workouts
+  const { data: workouts } = useQuery<Workout[]>({
+    queryKey: ['/api/workouts']
+  });
+
+  // Get current workout
+  const currentWorkout = workouts?.find(w => w.day === activeDay);
+
+  // Create workout session mutation
+  const createSessionMutation = useMutation({
+    mutationFn: async (workoutId: number) => {
+      const sessionData = {
+        workoutId,
+        duration: 0,
+        completed: false,
+        exercises: currentWorkout?.exercises.map(createSessionExerciseFromExercise) || []
+      };
+      
+      const response = await apiRequest('POST', '/api/workout-sessions', sessionData);
+      return response.json();
+    },
+    onSuccess: (session: WorkoutSession) => {
+      setCurrentSession(session);
+      setSessionExercises(session.exercises);
+      startWorkout();
+      queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
+      toast({
+        title: "Workout Started!",
+        description: "Let's crush this session 💪"
+      });
+    }
+  });
+
+  // Update workout session mutation
+  const updateSessionMutation = useMutation({
+    mutationFn: async (sessionData: Partial<WorkoutSession>) => {
+      if (!currentSession) return;
+      
+      const response = await apiRequest('PUT', `/api/workout-sessions/${currentSession.id}`, sessionData);
+      return response.json();
+    },
+    onSuccess: (session: WorkoutSession) => {
+      setCurrentSession(session);
+      queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
+    }
+  });
+
+  // Initialize workout session
+  const startNewWorkout = () => {
+    if (!currentWorkout) return;
+    createSessionMutation.mutate(currentWorkout.id);
+  };
+
+  // Handle set completion
+  const handleSetComplete = (exerciseId: string, setIndex: number) => {
+    setSessionExercises(prev => {
+      const updated = prev.map(exercise => {
+        if (exercise.id === exerciseId) {
+          const updatedSets = exercise.sets.map((set, idx) => 
+            idx === setIndex ? { ...set, completed: true } : set
+          );
+          
+          const isExerciseComplete = updatedSets.every(set => set.completed);
+          
+          return {
+            ...exercise,
+            sets: updatedSets,
+            completed: isExerciseComplete
+          };
+        }
+        return exercise;
+      });
+      
+      // Save to server
+      updateSessionMutation.mutate({
+        exercises: updated,
+        duration: duration
+      });
+      
+      return updated;
+    });
+    
+    // Show rest timer after set completion
+    setShowRestTimer(true);
+  };
+
+  // Handle set update
+  const handleSetUpdate = (exerciseId: string, setIndex: number, field: 'weight' | 'reps', value: number) => {
+    setSessionExercises(prev => {
+      const updated = prev.map(exercise => {
+        if (exercise.id === exerciseId) {
+          const updatedSets = exercise.sets.map((set, idx) => 
+            idx === setIndex ? { ...set, [field]: value } : set
+          );
+          
+          return {
+            ...exercise,
+            sets: updatedSets
+          };
+        }
+        return exercise;
+      });
+      
+      // Debounced save to server
+      setTimeout(() => {
+        updateSessionMutation.mutate({
+          exercises: updated,
+          duration: duration
+        });
+      }, 500);
+      
+      return updated;
+    });
+  };
+
+  // Finish workout
+  const handleFinishWorkout = () => {
+    if (!currentSession) return;
+    
+    const finalDuration = finishWorkout();
+    const isCompleted = sessionExercises.every(ex => ex.completed);
+    
+    updateSessionMutation.mutate({
+      exercises: sessionExercises,
+      duration: finalDuration,
+      completed: isCompleted
+    });
+    
+    toast({
+      title: isCompleted ? "Workout Complete! 🎉" : "Workout Saved",
+      description: isCompleted 
+        ? `Great job! You completed all exercises in ${formatDuration(finalDuration)}`
+        : "Your progress has been saved"
+    });
+    
+    // Reset session
+    setCurrentSession(null);
+    setSessionExercises([]);
+  };
+
+  // Calculate progress
+  const progress = calculateWorkoutProgress(sessionExercises);
+  const totalVolume = calculateTotalVolume(sessionExercises);
+
+  // Determine which exercises are unlocked (sequential unlock)
+  const getUnlockedExercises = () => {
+    const unlocked = new Set<string>();
+    
+    for (let i = 0; i < sessionExercises.length; i++) {
+      const exercise = sessionExercises[i];
+      
+      if (i === 0) {
+        unlocked.add(exercise.id);
+      } else {
+        const previousExercise = sessionExercises[i - 1];
+        if (previousExercise.completed) {
+          unlocked.add(exercise.id);
+        }
+      }
+    }
+    
+    return unlocked;
+  };
+
+  const unlockedExercises = getUnlockedExercises();
+
+  if (!workouts) {
+    return <div className="flex items-center justify-center min-h-screen">Loading workouts...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <WorkoutHeader 
+        duration={duration}
+        onSettingsClick={() => {}}
+      />
+      
+      <WorkoutTabs
+        activeDay={activeDay}
+        onDaySelect={setActiveDay}
+        workouts={workouts}
+      />
+
+      {/* Workout Progress */}
+      <div className="bg-white shadow-sm">
+        <div className="container mx-auto px-4 py-3">
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center space-x-3">
+              <span className="text-gray-600">Today's Progress:</span>
+              <div className="flex items-center space-x-2">
+                <div className="w-24 bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-success h-2 rounded-full transition-all"
+                    style={{ width: `${progress.percentage}%` }}
+                  />
+                </div>
+                <span className="font-medium text-success">
+                  {progress.completedExercises}/{progress.totalExercises} exercises
+                </span>
+              </div>
+            </div>
+            <div className="text-gray-500">{formatDuration(duration)}</div>
+          </div>
+        </div>
+      </div>
+
+      <main className="container mx-auto px-4 py-6 pb-24">
+        <div className="space-y-4">
+          {/* Workout Day Header */}
+          {currentWorkout && (
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">{currentWorkout.name}</h2>
+                  <p className="text-gray-600 text-sm">Today • Week 3, Day {currentWorkout.day}</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-bold text-primary">
+                    {currentWorkout.exercises[0]?.lastWeight || 0} lbs
+                  </div>
+                  <div className="text-xs text-gray-500">Last session</div>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="bg-blue-50 rounded-lg p-3">
+                  <div className="text-lg font-bold text-primary">{progress.completedExercises}</div>
+                  <div className="text-xs text-gray-600">Exercises</div>
+                </div>
+                <div className="bg-green-50 rounded-lg p-3">
+                  <div className="text-lg font-bold text-success">{progress.completedSets}</div>
+                  <div className="text-xs text-gray-600">Total Sets</div>
+                </div>
+                <div className="bg-orange-50 rounded-lg p-3">
+                  <div className="text-lg font-bold text-secondary">{totalVolume.toLocaleString()}</div>
+                  <div className="text-xs text-gray-600">Volume (lbs)</div>
+                </div>
+              </div>
+
+              {!currentSession && (
+                <div className="mt-4">
+                  <Button 
+                    onClick={startNewWorkout}
+                    className="w-full"
+                    disabled={createSessionMutation.isPending}
+                  >
+                    {createSessionMutation.isPending ? "Starting..." : "Start Workout"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Exercise Cards */}
+          {sessionExercises.map((exercise) => (
+            <ExerciseCard
+              key={exercise.id}
+              exercise={exercise}
+              isUnlocked={unlockedExercises.has(exercise.id)}
+              onSetComplete={(setIndex) => handleSetComplete(exercise.id, setIndex)}
+              onSetUpdate={(setIndex, field, value) => handleSetUpdate(exercise.id, setIndex, field, value)}
+            />
+          ))}
+        </div>
+      </main>
+
+      <BottomNavigation />
+
+      {/* Floating Action Button */}
+      {currentSession && (
+        <Button
+          className="fixed bottom-20 right-6 w-14 h-14 rounded-full shadow-lg bg-secondary hover:bg-orange-600 transition-all transform hover:scale-105 z-30"
+          onClick={handleFinishWorkout}
+          size="sm"
+        >
+          <Check className="w-5 h-5" />
+        </Button>
+      )}
+
+      {/* Rest Timer Modal */}
+      <RestTimerModal
+        isOpen={showRestTimer}
+        onClose={() => setShowRestTimer(false)}
+        initialTime={150} // 2:30 minutes
+      />
+    </div>
+  );
+}

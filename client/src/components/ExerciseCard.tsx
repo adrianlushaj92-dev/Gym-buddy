@@ -1,0 +1,206 @@
+import { useState } from "react";
+import { Plus, Minus, Check, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { SessionExercise, WorkoutSet } from "@shared/schema";
+import { cn } from "@/lib/utils";
+
+interface ExerciseCardProps {
+  exercise: SessionExercise;
+  isUnlocked: boolean;
+  onSetComplete: (setIndex: number) => void;
+  onSetUpdate: (setIndex: number, field: 'weight' | 'reps', value: number) => void;
+}
+
+export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate }: ExerciseCardProps) {
+  const [activeSetIndex, setActiveSetIndex] = useState(() => {
+    const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
+    return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
+  });
+
+  const lastPerformance = exercise.sets
+    .filter(set => set.completed && set.reps > 0)
+    .map(set => set.reps)
+    .join(', ');
+
+  const incrementValue = (setIndex: number, field: 'weight' | 'reps') => {
+    const currentValue = exercise.sets[setIndex][field];
+    const increment = field === 'weight' ? 5 : 1;
+    onSetUpdate(setIndex, field, currentValue + increment);
+  };
+
+  const decrementValue = (setIndex: number, field: 'weight' | 'reps') => {
+    const currentValue = exercise.sets[setIndex][field];
+    const decrement = field === 'weight' ? 5 : 1;
+    const minValue = 0;
+    onSetUpdate(setIndex, field, Math.max(minValue, currentValue - decrement));
+  };
+
+  const handleSetComplete = (setIndex: number) => {
+    onSetComplete(setIndex);
+    // Move to next incomplete set
+    const nextIncompleteSet = exercise.sets.findIndex((set, idx) => 
+      idx > setIndex && !set.completed
+    );
+    if (nextIncompleteSet !== -1) {
+      setActiveSetIndex(nextIncompleteSet);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="p-4 border-b bg-gray-50">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div 
+              className={cn(
+                "w-3 h-3 rounded-full",
+                exercise.completed ? "bg-success" : "bg-gray-300"
+              )}
+            />
+            <div>
+              <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
+              <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className={cn(
+              "text-xs px-2 py-1 rounded-full",
+              exercise.completed 
+                ? "bg-success text-white"
+                : "bg-gray-300 text-gray-600"
+            )}>
+              {exercise.sets.length} sets
+            </span>
+            <button className="p-2 hover:bg-gray-200 rounded-lg transition-colors">
+              <TrendingUp className="w-4 h-4 text-gray-500" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-4 space-y-3">
+        {lastPerformance && (
+          <div className="bg-blue-50 rounded-lg p-3">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-600">Last workout:</span>
+              <span className="font-medium">{exercise.sets[0]?.weight || 0} lbs × {lastPerformance}</span>
+            </div>
+          </div>
+        )}
+
+        {!isUnlocked ? (
+          <div className="text-center py-4 text-gray-500">
+            <div className="text-2xl mb-2">🔒</div>
+            <p className="text-sm">Complete previous exercise to unlock</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {exercise.sets.map((set, setIndex) => (
+              <div
+                key={setIndex}
+                className={cn(
+                  "flex items-center space-x-3 p-3 rounded-lg",
+                  set.completed ? "bg-green-50" : "bg-gray-50",
+                  !set.completed && setIndex > activeSetIndex && "opacity-60"
+                )}
+              >
+                <div className={cn(
+                  "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium",
+                  set.completed 
+                    ? "bg-success text-white"
+                    : setIndex === activeSetIndex 
+                      ? "bg-primary text-white"
+                      : "bg-gray-300 text-gray-600"
+                )}>
+                  {setIndex + 1}
+                </div>
+                
+                <div className="flex-1 grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs text-gray-600 mb-1 block">Weight (lbs)</label>
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-8 h-8 p-0"
+                        onClick={() => decrementValue(setIndex, 'weight')}
+                        disabled={set.completed || setIndex > activeSetIndex}
+                      >
+                        <Minus className="w-3 h-3" />
+                      </Button>
+                      <Input
+                        type="number"
+                        value={set.weight}
+                        onChange={(e) => onSetUpdate(setIndex, 'weight', parseInt(e.target.value) || 0)}
+                        className="w-16 text-center h-8 text-sm font-medium"
+                        disabled={set.completed || setIndex > activeSetIndex}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-8 h-8 p-0"
+                        onClick={() => incrementValue(setIndex, 'weight')}
+                        disabled={set.completed || setIndex > activeSetIndex}
+                      >
+                        <Plus className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label className="text-xs text-gray-600 mb-1 block">Reps</label>
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-8 h-8 p-0"
+                        onClick={() => decrementValue(setIndex, 'reps')}
+                        disabled={set.completed || setIndex > activeSetIndex}
+                      >
+                        <Minus className="w-3 h-3" />
+                      </Button>
+                      <Input
+                        type="number"
+                        value={set.reps || ''}
+                        onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
+                        className="w-16 text-center h-8 text-sm font-medium"
+                        disabled={set.completed || setIndex > activeSetIndex}
+                        placeholder="--"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-8 h-8 p-0"
+                        onClick={() => incrementValue(setIndex, 'reps')}
+                        disabled={set.completed || setIndex > activeSetIndex}
+                      >
+                        <Plus className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                <Button
+                  size="sm"
+                  className={cn(
+                    "w-10 h-10 p-0",
+                    set.completed
+                      ? "bg-success text-white"
+                      : setIndex === activeSetIndex
+                        ? "bg-gray-300 text-gray-600 hover:bg-success hover:text-white"
+                        : "bg-gray-300 text-gray-600"
+                  )}
+                  onClick={() => handleSetComplete(setIndex)}
+                  disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
+                >
+                  <Check className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
