@@ -38,68 +38,44 @@ export class MemStorage implements IStorage {
       day: 1,
       exercises: [
         {
-          id: "barbell-bench-press",
-          name: "Barbell Bench Press",
-          muscleGroup: "Chest, Shoulders, Triceps",
-          targetSets: 4,
-          lastWeight: 185,
-          lastReps: [8, 7, 6, 5]
-        },
-        {
-          id: "incline-dumbbell-press",
-          name: "Incline Dumbbell Press", 
-          muscleGroup: "Upper Chest, Shoulders",
-          targetSets: 3,
-          lastWeight: 70,
-          lastReps: [10, 9, 8]
-        },
-        {
-          id: "leg-press",
-          name: "Leg Press",
+          id: "squat",
+          name: "Squat",
           muscleGroup: "Quadriceps, Glutes",
-          targetSets: 4,
-          lastWeight: 540,
-          lastReps: [12, 10, 8, 6]
-        },
-        {
-          id: "overhead-press",
-          name: "Overhead Press",
-          muscleGroup: "Shoulders, Triceps",
-          targetSets: 4,
+          targetSets: 3,
           lastWeight: 135,
-          lastReps: [8, 7, 6, 5]
+          lastReps: [10, 8, 8]
         },
         {
-          id: "leg-extension",
-          name: "Leg Extension",
-          muscleGroup: "Quadriceps",
+          id: "bench-press",
+          name: "Bench Press",
+          muscleGroup: "Chest, Triceps",
           targetSets: 3,
-          lastWeight: 140,
-          lastReps: [15, 12, 10]
+          lastWeight: 155,
+          lastReps: [10, 8, 8]
         },
         {
-          id: "dips",
-          name: "Dips",
-          muscleGroup: "Triceps, Chest",
+          id: "bent-over-row",
+          name: "Bent-Over Row",
+          muscleGroup: "Back, Biceps",
           targetSets: 3,
-          lastWeight: 0,
-          lastReps: [12, 10, 8]
+          lastWeight: 115,
+          lastReps: [10, 8, 8]
         },
         {
-          id: "bulgarian-split-squats",
-          name: "Bulgarian Split Squats",
-          muscleGroup: "Quadriceps, Glutes",
-          targetSets: 3,
-          lastWeight: 40,
-          lastReps: [12, 10, 8]
-        },
-        {
-          id: "tricep-pushdowns",
-          name: "Tricep Pushdowns",
+          id: "triceps-pushdown",
+          name: "Triceps Push-down",
           muscleGroup: "Triceps",
           targetSets: 3,
           lastWeight: 80,
-          lastReps: [15, 12, 10]
+          lastReps: [12, 10, 10]
+        },
+        {
+          id: "bicep-curl",
+          name: "Bicep Curl",
+          muscleGroup: "Biceps",
+          targetSets: 3,
+          lastWeight: 30,
+          lastReps: [12, 10, 10]
         }
       ],
       createdAt: new Date()
@@ -112,68 +88,44 @@ export class MemStorage implements IStorage {
       day: 2,
       exercises: [
         {
-          id: "deadlifts",
-          name: "Deadlifts",
-          muscleGroup: "Back, Hamstrings, Glutes",
-          targetSets: 4,
-          lastWeight: 225,
-          lastReps: [8, 6, 5, 3]
-        },
-        {
-          id: "pull-ups",
-          name: "Pull-ups",
-          muscleGroup: "Lats, Biceps",
-          targetSets: 4,
-          lastWeight: 0,
-          lastReps: [10, 8, 6, 5]
-        },
-        {
-          id: "romanian-deadlifts",
-          name: "Romanian Deadlifts",
+          id: "romanian-deadlift",
+          name: "Romanian Deadlift",
           muscleGroup: "Hamstrings, Glutes",
-          targetSets: 4,
-          lastWeight: 185,
-          lastReps: [12, 10, 8, 6]
+          targetSets: 3,
+          lastWeight: 135,
+          lastReps: [12, 10, 8]
         },
         {
-          id: "seated-cable-row",
-          name: "Seated Cable Row",
-          muscleGroup: "Mid Back, Rear Delts",
+          id: "lat-pulldown",
+          name: "Lat Pulldown",
+          muscleGroup: "Lats, Biceps",
           targetSets: 3,
           lastWeight: 120,
-          lastReps: [12, 10, 8]
+          lastReps: [10, 8, 8]
         },
         {
-          id: "leg-curls",
-          name: "Leg Curls",
-          muscleGroup: "Hamstrings",
+          id: "overhead-press",
+          name: "Overhead Press",
+          muscleGroup: "Shoulders, Triceps",
           targetSets: 3,
-          lastWeight: 90,
-          lastReps: [15, 12, 10]
+          lastWeight: 95,
+          lastReps: [10, 8, 8]
         },
         {
-          id: "lat-pulldowns",
-          name: "Lat Pulldowns",
-          muscleGroup: "Lats, Biceps",
+          id: "chest-fly",
+          name: "Chest Fly",
+          muscleGroup: "Chest",
           targetSets: 3,
-          lastWeight: 140,
-          lastReps: [12, 10, 8]
+          lastWeight: 25,
+          lastReps: [12, 10, 10]
         },
         {
-          id: "face-pulls",
-          name: "Face Pulls",
-          muscleGroup: "Rear Delts, Traps",
-          targetSets: 3,
-          lastWeight: 60,
-          lastReps: [15, 12, 10]
-        },
-        {
-          id: "hammer-curls",
-          name: "Hammer Curls",
+          id: "hammer-curl",
+          name: "Hammer Curl",
           muscleGroup: "Biceps, Forearms",
           targetSets: 3,
-          lastWeight: 35,
-          lastReps: [12, 10, 8]
+          lastWeight: 30,
+          lastReps: [12, 10, 10]
         }
       ],
       createdAt: new Date()
@@ -186,68 +138,52 @@ export class MemStorage implements IStorage {
       day: 3,
       exercises: [
         {
-          id: "lateral-raises",
-          name: "Lateral Raises",
-          muscleGroup: "Side Delts",
-          targetSets: 4,
+          id: "dumbbell-lunge",
+          name: "Dumbbell Lunge",
+          muscleGroup: "Quadriceps, Glutes",
+          targetSets: 3,
           lastWeight: 25,
-          lastReps: [15, 12, 10, 8]
+          lastReps: [10, 8, 8]
         },
         {
-          id: "barbell-curls",
-          name: "Barbell Curls",
-          muscleGroup: "Biceps",
-          targetSets: 4,
-          lastWeight: 65,
-          lastReps: [12, 10, 8, 6]
+          id: "incline-smith-machine-press",
+          name: "Incline Smith Machine Press",
+          muscleGroup: "Upper Chest, Shoulders",
+          targetSets: 3,
+          lastWeight: 135,
+          lastReps: [12, 10, 8]
         },
         {
-          id: "rear-delt-flyes",
-          name: "Rear Delt Flyes",
-          muscleGroup: "Rear Delts",
-          targetSets: 4,
-          lastWeight: 20,
-          lastReps: [15, 12, 10, 8]
+          id: "seated-cable-row",
+          name: "Seated Cable Row",
+          muscleGroup: "Mid Back, Rear Delts",
+          targetSets: 3,
+          lastWeight: 100,
+          lastReps: [12, 10, 10]
         },
         {
-          id: "close-grip-bench",
-          name: "Close Grip Bench Press",
+          id: "lateral-raise",
+          name: "Lateral Raise",
+          muscleGroup: "Side Delts",
+          targetSets: 3,
+          lastWeight: 15,
+          lastReps: [15, 12, 12]
+        },
+        {
+          id: "dips-or-skullcrushers",
+          name: "Dips (or Skullcrushers)",
           muscleGroup: "Triceps, Chest",
-          targetSets: 4,
-          lastWeight: 155,
-          lastReps: [10, 8, 6, 5]
-        },
-        {
-          id: "front-raises",
-          name: "Front Raises",
-          muscleGroup: "Front Delts",
           targetSets: 3,
-          lastWeight: 20,
-          lastReps: [12, 10, 8]
+          lastWeight: 0,
+          lastReps: [12, 10, 10]
         },
         {
-          id: "preacher-curls",
-          name: "Preacher Curls",
+          id: "ez-bar-curl",
+          name: "EZ-Bar Curl",
           muscleGroup: "Biceps",
           targetSets: 3,
-          lastWeight: 45,
-          lastReps: [12, 10, 8]
-        },
-        {
-          id: "upright-rows",
-          name: "Upright Rows",
-          muscleGroup: "Traps, Side Delts",
-          targetSets: 3,
-          lastWeight: 65,
-          lastReps: [12, 10, 8]
-        },
-        {
-          id: "overhead-tricep-extension",
-          name: "Overhead Tricep Extension",
-          muscleGroup: "Triceps",
-          targetSets: 3,
-          lastWeight: 50,
-          lastReps: [12, 10, 8]
+          lastWeight: 60,
+          lastReps: [12, 10, 10]
         }
       ],
       createdAt: new Date()
