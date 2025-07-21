@@ -1,4 +1,6 @@
-import { workouts, workoutSessions, type Workout, type WorkoutSession, type InsertWorkout, type InsertWorkoutSession } from "@shared/schema";
+import { workouts, workoutSessions, type Workout, type WorkoutSession, type InsertWorkout, type InsertWorkoutSession, type Exercise, type SessionExercise } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getWorkouts(): Promise<Workout[]>;
@@ -14,246 +16,234 @@ export interface IStorage {
   getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private workouts: Map<number, Workout>;
-  private workoutSessions: Map<number, WorkoutSession>;
-  private workoutIdCounter: number;
-  private sessionIdCounter: number;
-
+export class DatabaseStorage implements IStorage {
   constructor() {
-    this.workouts = new Map();
-    this.workoutSessions = new Map();
-    this.workoutIdCounter = 1;
-    this.sessionIdCounter = 1;
-    
-    // Initialize with default 3-day split
+    // Initialize with default 3-day split on first run
     this.initializeDefaultWorkouts();
   }
 
-  private initializeDefaultWorkouts() {
-    // Day 1: Push + Quads
-    const pushQuadsWorkout: Workout = {
-      id: this.workoutIdCounter++,
-      name: "Push + Quads",
-      day: 1,
-      exercises: [
-        {
-          id: "squat",
-          name: "Squat",
-          muscleGroup: "Quadriceps, Glutes",
-          targetSets: 3,
-          lastWeight: 135,
-          lastReps: [10, 8, 8]
-        },
-        {
-          id: "bench-press",
-          name: "Bench Press",
-          muscleGroup: "Chest, Triceps",
-          targetSets: 3,
-          lastWeight: 155,
-          lastReps: [10, 8, 8]
-        },
-        {
-          id: "bent-over-row",
-          name: "Bent-Over Row",
-          muscleGroup: "Back, Biceps",
-          targetSets: 3,
-          lastWeight: 115,
-          lastReps: [10, 8, 8]
-        },
-        {
-          id: "triceps-pushdown",
-          name: "Triceps Push-down",
-          muscleGroup: "Triceps",
-          targetSets: 3,
-          lastWeight: 80,
-          lastReps: [12, 10, 10]
-        },
-        {
-          id: "bicep-curl",
-          name: "Bicep Curl",
-          muscleGroup: "Biceps",
-          targetSets: 3,
-          lastWeight: 30,
-          lastReps: [12, 10, 10]
-        }
-      ],
-      createdAt: new Date()
-    };
+  private async initializeDefaultWorkouts() {
+    try {
+      // Check if workouts already exist
+      const existingWorkouts = await db.select().from(workouts);
+      if (existingWorkouts.length > 0) return;
 
-    // Day 2: Pull + Hamstrings
-    const pullHamstringsWorkout: Workout = {
-      id: this.workoutIdCounter++,
-      name: "Pull + Hamstrings",
-      day: 2,
-      exercises: [
+      // Create default workouts
+      const defaultWorkouts = [
         {
-          id: "romanian-deadlift",
-          name: "Romanian Deadlift",
-          muscleGroup: "Hamstrings, Glutes",
-          targetSets: 3,
-          lastWeight: 135,
-          lastReps: [12, 10, 8]
+          name: "Push + Quads",
+          day: 1,
+          exercises: [
+            {
+              id: "squat",
+              name: "Squat",
+              muscleGroup: "Quadriceps, Glutes",
+              targetSets: 3,
+              lastWeight: 135,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "bench-press",
+              name: "Bench Press",
+              muscleGroup: "Chest, Triceps",
+              targetSets: 3,
+              lastWeight: 155,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "bent-over-row",
+              name: "Bent-Over Row",
+              muscleGroup: "Back, Biceps",
+              targetSets: 3,
+              lastWeight: 115,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "triceps-pushdown",
+              name: "Triceps Push-down",
+              muscleGroup: "Triceps",
+              targetSets: 3,
+              lastWeight: 80,
+              lastReps: [12, 10, 10]
+            },
+            {
+              id: "bicep-curl",
+              name: "Bicep Curl",
+              muscleGroup: "Biceps",
+              targetSets: 3,
+              lastWeight: 30,
+              lastReps: [12, 10, 10]
+            }
+          ]
         },
         {
-          id: "lat-pulldown",
-          name: "Lat Pulldown",
-          muscleGroup: "Lats, Biceps",
-          targetSets: 3,
-          lastWeight: 120,
-          lastReps: [10, 8, 8]
+          name: "Pull + Hamstrings",
+          day: 2,
+          exercises: [
+            {
+              id: "romanian-deadlift",
+              name: "Romanian Deadlift",
+              muscleGroup: "Hamstrings, Glutes",
+              targetSets: 3,
+              lastWeight: 135,
+              lastReps: [12, 10, 8]
+            },
+            {
+              id: "lat-pulldown",
+              name: "Lat Pulldown",
+              muscleGroup: "Lats, Biceps",
+              targetSets: 3,
+              lastWeight: 120,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "overhead-press",
+              name: "Overhead Press",
+              muscleGroup: "Shoulders, Triceps",
+              targetSets: 3,
+              lastWeight: 95,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "chest-fly",
+              name: "Chest Fly",
+              muscleGroup: "Chest",
+              targetSets: 3,
+              lastWeight: 25,
+              lastReps: [12, 10, 10]
+            },
+            {
+              id: "hammer-curl",
+              name: "Hammer Curl",
+              muscleGroup: "Biceps, Forearms",
+              targetSets: 3,
+              lastWeight: 30,
+              lastReps: [12, 10, 10]
+            }
+          ]
         },
         {
-          id: "overhead-press",
-          name: "Overhead Press",
-          muscleGroup: "Shoulders, Triceps",
-          targetSets: 3,
-          lastWeight: 95,
-          lastReps: [10, 8, 8]
-        },
-        {
-          id: "chest-fly",
-          name: "Chest Fly",
-          muscleGroup: "Chest",
-          targetSets: 3,
-          lastWeight: 25,
-          lastReps: [12, 10, 10]
-        },
-        {
-          id: "hammer-curl",
-          name: "Hammer Curl",
-          muscleGroup: "Biceps, Forearms",
-          targetSets: 3,
-          lastWeight: 30,
-          lastReps: [12, 10, 10]
+          name: "Shoulders + Arms",
+          day: 3,
+          exercises: [
+            {
+              id: "dumbbell-lunge",
+              name: "Dumbbell Lunge",
+              muscleGroup: "Quadriceps, Glutes",
+              targetSets: 3,
+              lastWeight: 25,
+              lastReps: [10, 8, 8]
+            },
+            {
+              id: "incline-smith-machine-press",
+              name: "Incline Smith Machine Press",
+              muscleGroup: "Upper Chest, Shoulders",
+              targetSets: 3,
+              lastWeight: 135,
+              lastReps: [12, 10, 8]
+            },
+            {
+              id: "seated-cable-row",
+              name: "Seated Cable Row",
+              muscleGroup: "Mid Back, Rear Delts",
+              targetSets: 3,
+              lastWeight: 100,
+              lastReps: [12, 10, 10]
+            },
+            {
+              id: "lateral-raise",
+              name: "Lateral Raise",
+              muscleGroup: "Side Delts",
+              targetSets: 3,
+              lastWeight: 15,
+              lastReps: [15, 12, 12]
+            },
+            {
+              id: "dips-or-skullcrushers",
+              name: "Dips (or Skullcrushers)",
+              muscleGroup: "Triceps, Chest",
+              targetSets: 3,
+              lastWeight: 0,
+              lastReps: [12, 10, 10]
+            },
+            {
+              id: "ez-bar-curl",
+              name: "EZ-Bar Curl",
+              muscleGroup: "Biceps",
+              targetSets: 3,
+              lastWeight: 60,
+              lastReps: [12, 10, 10]
+            }
+          ]
         }
-      ],
-      createdAt: new Date()
-    };
+      ];
 
-    // Day 3: Shoulders + Arms
-    const shouldersArmsWorkout: Workout = {
-      id: this.workoutIdCounter++,
-      name: "Shoulders + Arms",
-      day: 3,
-      exercises: [
-        {
-          id: "dumbbell-lunge",
-          name: "Dumbbell Lunge",
-          muscleGroup: "Quadriceps, Glutes",
-          targetSets: 3,
-          lastWeight: 25,
-          lastReps: [10, 8, 8]
-        },
-        {
-          id: "incline-smith-machine-press",
-          name: "Incline Smith Machine Press",
-          muscleGroup: "Upper Chest, Shoulders",
-          targetSets: 3,
-          lastWeight: 135,
-          lastReps: [12, 10, 8]
-        },
-        {
-          id: "seated-cable-row",
-          name: "Seated Cable Row",
-          muscleGroup: "Mid Back, Rear Delts",
-          targetSets: 3,
-          lastWeight: 100,
-          lastReps: [12, 10, 10]
-        },
-        {
-          id: "lateral-raise",
-          name: "Lateral Raise",
-          muscleGroup: "Side Delts",
-          targetSets: 3,
-          lastWeight: 15,
-          lastReps: [15, 12, 12]
-        },
-        {
-          id: "dips-or-skullcrushers",
-          name: "Dips (or Skullcrushers)",
-          muscleGroup: "Triceps, Chest",
-          targetSets: 3,
-          lastWeight: 0,
-          lastReps: [12, 10, 10]
-        },
-        {
-          id: "ez-bar-curl",
-          name: "EZ-Bar Curl",
-          muscleGroup: "Biceps",
-          targetSets: 3,
-          lastWeight: 60,
-          lastReps: [12, 10, 10]
-        }
-      ],
-      createdAt: new Date()
-    };
-
-    this.workouts.set(1, pushQuadsWorkout);
-    this.workouts.set(2, pullHamstringsWorkout);
-    this.workouts.set(3, shouldersArmsWorkout);
+      await db.insert(workouts).values(defaultWorkouts as InsertWorkout[]);
+    } catch (error) {
+      console.error("Error initializing default workouts:", error);
+    }
   }
 
   async getWorkouts(): Promise<Workout[]> {
-    return Array.from(this.workouts.values());
+    return await db.select().from(workouts);
   }
 
   async getWorkout(id: number): Promise<Workout | undefined> {
-    return this.workouts.get(id);
+    const [workout] = await db.select().from(workouts).where(eq(workouts.id, id));
+    return workout || undefined;
   }
 
   async createWorkout(workout: InsertWorkout): Promise<Workout> {
-    const id = this.workoutIdCounter++;
-    const newWorkout: Workout = { 
-      ...workout, 
-      id, 
-      createdAt: new Date()
-    };
-    this.workouts.set(id, newWorkout);
+    const [newWorkout] = await db
+      .insert(workouts)
+      .values(workout)
+      .returning();
     return newWorkout;
   }
 
   async getWorkoutSessions(): Promise<WorkoutSession[]> {
-    return Array.from(this.workoutSessions.values());
+    return await db.select().from(workoutSessions).orderBy(desc(workoutSessions.date));
   }
 
   async getWorkoutSession(id: number): Promise<WorkoutSession | undefined> {
-    return this.workoutSessions.get(id);
+    const [session] = await db.select().from(workoutSessions).where(eq(workoutSessions.id, id));
+    return session || undefined;
   }
 
   async getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]> {
-    return Array.from(this.workoutSessions.values()).filter(
-      session => session.workoutId === workoutId
-    );
+    return await db
+      .select()
+      .from(workoutSessions)
+      .where(eq(workoutSessions.workoutId, workoutId))
+      .orderBy(desc(workoutSessions.date));
   }
 
   async createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession> {
-    const id = this.sessionIdCounter++;
-    const newSession: WorkoutSession = { 
-      ...session, 
-      id, 
-      date: new Date()
-    };
-    this.workoutSessions.set(id, newSession);
+    const [newSession] = await db
+      .insert(workoutSessions)
+      .values(session)
+      .returning();
     return newSession;
   }
 
   async updateWorkoutSession(id: number, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined> {
-    const existing = this.workoutSessions.get(id);
-    if (!existing) return undefined;
-    
-    const updated: WorkoutSession = { ...existing, ...session };
-    this.workoutSessions.set(id, updated);
-    return updated;
+    const [updatedSession] = await db
+      .update(workoutSessions)
+      .set(session)
+      .where(eq(workoutSessions.id, id))
+      .returning();
+    return updatedSession || undefined;
   }
 
   async getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined> {
-    const sessions = Array.from(this.workoutSessions.values())
-      .filter(session => session.workoutId === workoutId)
-      .sort((a, b) => b.date.getTime() - a.date.getTime());
-    
-    return sessions[0];
+    const [session] = await db
+      .select()
+      .from(workoutSessions)
+      .where(eq(workoutSessions.workoutId, workoutId))
+      .orderBy(desc(workoutSessions.date))
+      .limit(1);
+    return session || undefined;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

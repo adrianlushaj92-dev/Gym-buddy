@@ -21,9 +21,10 @@ Preferred communication style: Simple, everyday language.
 ### Backend Architecture
 - **Framework**: Express.js with TypeScript
 - **Runtime**: Node.js with ESM modules
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: PostgreSQL with Drizzle ORM (DatabaseStorage implementation)
 - **Database Provider**: Neon Database (serverless PostgreSQL)
 - **API Design**: RESTful endpoints for workouts and workout sessions
+- **Data Persistence**: Full database integration with automatic schema migration
 
 ### Database Schema
 - **Workouts Table**: Stores workout templates with exercises (JSON field)
