@@ -6,7 +6,7 @@ export function createSessionExerciseFromExercise(exercise: Exercise): SessionEx
   for (let i = 1; i <= exercise.targetSets; i++) {
     sets.push({
       setNumber: i,
-      weight: exercise.lastWeight || 0,
+      weight: 0,
       reps: 0,
       completed: false
     });

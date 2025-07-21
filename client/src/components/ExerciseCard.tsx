@@ -131,7 +131,8 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
                       </Button>
                       <Input
                         type="number"
-                        value={set.weight}
+                        value={set.weight === 0 ? '' : set.weight}
+                        placeholder=""
                         onChange={(e) => onSetUpdate(setIndex, 'weight', parseInt(e.target.value) || 0)}
                         className="w-16 text-center h-8 text-sm font-medium"
                         disabled={set.completed || setIndex > activeSetIndex}
