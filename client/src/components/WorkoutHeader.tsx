@@ -13,7 +13,7 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div className="text-2xl">💪</div>
-            <h1 className="text-xl font-bold">FitTracker Pro</h1>
+            <h1 className="text-xl font-bold">Gym Buddy</h1>
           </div>
           <div className="flex items-center space-x-4">
             <div className="bg-white/20 rounded-lg px-3 py-1 flex items-center space-x-2">
