@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import type { Workout } from "@shared/schema";
+
+interface WorkoutPreviewProps {
+  workout: Workout;
+  className?: string;
+  onStartWorkout?: (workoutId: number) => void;
+  isStarting?: boolean;
+}
+
+export function WorkoutPreview({ workout, className, onStartWorkout, isStarting }: WorkoutPreviewProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <div className={cn("bg-card rounded-xl shadow-sm border border-border overflow-hidden", className)}>
+      <div 
+        className="p-4 cursor-pointer hover:bg-accent/50 transition-colors"
+        onClick={() => setIsExpanded(!isExpanded)}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-card-foreground">{workout.name}</h3>
+            <p className="text-sm text-muted-foreground">
+              {workout.exercises.length} exercises • Day {workout.day}
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" className="p-2">
+            {isExpanded ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="border-t border-border">
+          <div className="p-4 space-y-3">
+            {workout.exercises.map((exercise, index) => (
+              <div 
+                key={exercise.id} 
+                className="flex items-center justify-between p-3 bg-muted rounded-lg"
+              >
+                <div className="flex-1">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                      <span className="text-sm font-medium text-primary">{index + 1}</span>
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-card-foreground">{exercise.name}</h4>
+                      <p className="text-sm text-muted-foreground">{exercise.muscleGroup}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium text-card-foreground">
+                    {exercise.targetSets} sets
+                  </div>
+                  {exercise.lastReps && exercise.lastReps.length > 0 && (
+                    <div className="text-xs text-muted-foreground">
+                      {exercise.lastReps.join('/')} reps
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            
+            {onStartWorkout && (
+              <div className="pt-3 border-t border-border">
+                <Button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onStartWorkout(workout.id);
+                  }}
+                  className="w-full"
+                  disabled={isStarting}
+                >
+                  <Play className="w-4 h-4 mr-2" />
+                  {isStarting ? "Starting..." : `Start ${workout.name}`}
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

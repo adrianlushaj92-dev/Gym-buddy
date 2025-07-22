@@ -9,6 +9,7 @@ import { RestTimerModal } from "@/components/RestTimerModal";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { SwipeableWorkoutCard } from "@/components/SwipeableWorkoutCard";
 import { WeekEditor } from "@/components/WeekEditor";
+import { WorkoutPreview } from "@/components/WorkoutPreview";
 import { useWorkoutTimer } from "@/hooks/useTimer";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -213,6 +214,18 @@ export default function WorkoutPage() {
     return unlocked;
   };
 
+  // Start workout from preview
+  const startWorkoutFromPreview = (workoutId: number) => {
+    const workout = workouts?.find(w => w.id === workoutId);
+    if (!workout) return;
+    
+    // Switch to the workout's day
+    setActiveDay(workout.day);
+    
+    // Start the workout
+    createSessionMutation.mutate(workoutId);
+  };
+
   const unlockedExercises = getUnlockedExercises();
 
   if (!workouts) {
@@ -295,7 +308,7 @@ export default function WorkoutPage() {
               {!currentSession && (
                 <div className="mt-4">
                   <Button 
-                    onClick={startNewWorkout}
+                    onClick={() => createSessionMutation.mutate(currentWorkout.id)}
                     className="w-full"
                     disabled={createSessionMutation.isPending}
                   >
@@ -368,6 +381,23 @@ export default function WorkoutPage() {
                     );
                   })}
               </div>
+            </div>
+          )}
+
+          {/* Workout Previews for Other Days */}
+          {!currentSession && workouts && (
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
+              {workouts
+                .sort((a, b) => a.day - b.day)
+                .map(workout => (
+                  <WorkoutPreview 
+                    key={workout.id} 
+                    workout={workout}
+                    onStartWorkout={startWorkoutFromPreview}
+                    isStarting={createSessionMutation.isPending}
+                  />
+                ))}
             </div>
           )}
 
