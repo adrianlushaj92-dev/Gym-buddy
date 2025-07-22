@@ -571,11 +571,11 @@ export default function WorkoutPage() {
                       <div className="flex-1">
                         <p className="font-medium text-card-foreground">{exercise.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {exercise.muscleGroups.join(", ")}
+                          {exercise.muscleGroup}
                         </p>
                       </div>
                       <div className="text-sm text-muted-foreground">
-                        {exercise.targetSets} sets × {exercise.targetReps} reps
+                        {exercise.targetSets} sets
                       </div>
                     </div>
                   ))}
