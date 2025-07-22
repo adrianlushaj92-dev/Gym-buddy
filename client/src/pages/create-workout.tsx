@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, X, Trash2, Save, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,6 +73,13 @@ export default function CreateWorkoutPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isCreating, setIsCreating] = useState(false);
+  
+  // Fetch user settings for maxDays
+  const { data: userSettings } = useQuery({
+    queryKey: ['/api/user-settings']
+  });
+  
+  const maxDays = userSettings?.maxDays || 3;
   
   // Workout form state
   const [workoutName, setWorkoutName] = useState("");
