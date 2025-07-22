@@ -271,7 +271,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db.delete(workoutDays)
       .where(sql`${workoutDays.workoutId} = ${workoutId} AND ${workoutDays.day} = ${day}`);
     
-    return result.changes > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 }
 

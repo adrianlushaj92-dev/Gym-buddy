@@ -306,6 +306,7 @@ export default function WorkoutPage() {
     },
     onSuccess: (_, { workoutId, day }) => {
       queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-settings'] });
       const workout = workouts?.find(w => w.id === workoutId);
       toast({
         title: "Workout Removed",
