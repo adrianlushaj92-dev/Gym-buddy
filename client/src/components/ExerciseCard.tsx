@@ -26,14 +26,16 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
   const incrementValue = (setIndex: number, field: 'weight' | 'reps') => {
     const currentValue = exercise.sets[setIndex][field];
     const increment = field === 'weight' ? 2.5 : 1;
-    onSetUpdate(setIndex, field, currentValue + increment);
+    const newValue = currentValue + increment;
+    onSetUpdate(setIndex, field, field === 'weight' ? Math.round(newValue * 4) / 4 : newValue);
   };
 
   const decrementValue = (setIndex: number, field: 'weight' | 'reps') => {
     const currentValue = exercise.sets[setIndex][field];
     const decrement = field === 'weight' ? 2.5 : 1;
     const minValue = 0;
-    onSetUpdate(setIndex, field, Math.max(minValue, currentValue - decrement));
+    const newValue = Math.max(minValue, currentValue - decrement);
+    onSetUpdate(setIndex, field, field === 'weight' ? Math.round(newValue * 4) / 4 : newValue);
   };
 
   const handleSetComplete = (setIndex: number) => {
@@ -131,9 +133,10 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
                       </Button>
                       <Input
                         type="number"
+                        step="0.25"
                         value={set.weight === 0 ? '' : set.weight}
                         placeholder=""
-                        onChange={(e) => onSetUpdate(setIndex, 'weight', parseInt(e.target.value) || 0)}
+                        onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
                         className="w-16 text-center h-8 text-sm font-medium"
                         disabled={set.completed || setIndex > activeSetIndex}
                       />
