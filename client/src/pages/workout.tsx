@@ -44,7 +44,7 @@ export default function WorkoutPage() {
     queryKey: ['/api/user-settings']
   });
 
-  const maxDays = userSettings?.maxDays || 3;
+  const maxDays = (userSettings?.maxDays as number) || 3;
 
   // Fetch in-progress sessions for swipe-to-delete
   const { data: inProgressSessions } = useQuery<WorkoutSession[]>({
@@ -318,7 +318,7 @@ export default function WorkoutPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/user-settings'] });
       toast({
         title: "Training Day Added",
-        description: `Day ${(userSettings?.maxDays || 3) + 1} is now available for workouts`
+        description: `Day ${((userSettings?.maxDays as number) || 3) + 1} is now available for workouts`
       });
     },
     onError: () => {
