@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { WorkoutHeader } from "@/components/WorkoutHeader";
@@ -564,56 +564,14 @@ export default function WorkoutPage() {
                   <h3 className="text-lg font-semibold text-card-foreground">Today's Workout</h3>
                   <p className="text-sm text-muted-foreground">{currentWorkout.name}</p>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => addDayMutation.mutate()}
-                    size="sm"
-                    variant="outline"
-                    disabled={addDayMutation.isPending}
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    Add Day {maxDays + 1}
-                  </Button>
-                  {maxDays > 1 && (
-                    <Button
-                      onClick={() => deleteTrainingDayMutation.mutate(maxDays)}
-                      size="sm"
-                      variant="outline"
-                      disabled={deleteTrainingDayMutation.isPending}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4 mr-1" />
-                      Delete Day {maxDays}
-                    </Button>
-                  )}
-                  <Button
-                    onClick={() => setLocation("/create-workout")}
-                    size="sm"
-                    className="bg-primary hover:bg-primary/90"
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    New Workout
-                  </Button>
-                </div>
+                <Button
+                  onClick={() => createSessionMutation.mutate(currentWorkout.id)}
+                  disabled={createSessionMutation.isPending}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  {createSessionMutation.isPending ? "Starting..." : "Start Workout"}
+                </Button>
               </div>
-              {workouts
-                .sort((a, b) => a.id - b.id)
-                .map(workout => (
-                  <WorkoutPreview 
-                    key={workout.id} 
-                    workout={workout}
-                    onStartWorkout={startWorkoutFromPreview}
-                    onDeleteWorkout={deleteWorkoutMutation.mutate}
-                    onMoveWorkout={(workoutId, newDay) => assignWorkoutToDayMutation.mutate({ workoutId, newDay })}
-                    isStarting={createSessionMutation.isPending}
-                    isDeleting={deleteWorkoutMutation.isPending}
-                    isUpdating={assignWorkoutToDayMutation.isPending}
-                    canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
-                    canMove={true} // All workouts can be moved to different days
-                    maxDays={maxDays}
-                    onRemoveFromDay={(workoutId, day) => removeWorkoutFromDayMutation.mutate({ workoutId, day })}
-                  />
-                ))}
             </div>
           )}
 
