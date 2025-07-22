@@ -336,6 +336,7 @@ export default function WorkoutPage() {
         activeDay={activeDay}
         onDaySelect={setActiveDay}
         workouts={workouts}
+        maxDays={maxDays}
       />
 
       {/* Workout Progress */}

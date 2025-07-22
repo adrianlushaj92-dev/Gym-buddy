@@ -4,14 +4,27 @@ interface WorkoutTabsProps {
   activeDay: number;
   onDaySelect: (day: number) => void;
   workouts: Array<{ id: number; name: string; day: number }>;
+  maxDays?: number;
 }
 
-export function WorkoutTabs({ activeDay, onDaySelect, workouts }: WorkoutTabsProps) {
-  const workoutLabels = [
-    { day: 1, label: "Push + Quads" },
-    { day: 2, label: "Pull + Hamstrings" },
-    { day: 3, label: "Shoulders + Arms" }
-  ];
+export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: WorkoutTabsProps) {
+  const defaultLabels = {
+    1: "Push + Quads",
+    2: "Pull + Hamstrings", 
+    3: "Shoulders + Arms"
+  };
+
+  // Generate tabs for all available days
+  const workoutLabels = Array.from({ length: maxDays }, (_, i) => {
+    const day = i + 1;
+    const workout = workouts?.find(w => w.day === day);
+    const defaultLabel = defaultLabels[day as keyof typeof defaultLabels];
+    
+    return {
+      day,
+      label: workout ? workout.name : defaultLabel || `Training Day ${day}`
+    };
+  });
 
   return (
     <nav className="bg-card shadow-sm border-b border-border sticky top-16 z-40">
