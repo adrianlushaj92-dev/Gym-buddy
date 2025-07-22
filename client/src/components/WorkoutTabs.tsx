@@ -20,13 +20,10 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
     const workoutsForDay = workouts?.filter(w => w.assignedDays.includes(day)) || [];
     const defaultLabel = defaultLabels[day as keyof typeof defaultLabels];
     
-    // If there are workouts for this day, show the first one's name
-    // If there are multiple workouts, we could show a count or combined name
+    // Each day can only have one workout, so show its name or default label
     let label;
     if (workoutsForDay.length > 0) {
-      label = workoutsForDay.length === 1 
-        ? workoutsForDay[0].name 
-        : `${workoutsForDay.length} Workouts`;
+      label = workoutsForDay[0].name; // Only one workout per day
     } else {
       label = defaultLabel || `Training Day ${day}`;
     }
@@ -56,8 +53,7 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
               <div className="text-sm">
                 Day {day}
                 {workoutCount > 0 && (
-                  <span className="ml-1 inline-flex items-center justify-center w-5 h-5 text-xs bg-primary text-primary-foreground rounded-full">
-                    {workoutCount}
+                  <span className="ml-1 inline-flex items-center justify-center w-2 h-2 bg-primary rounded-full">
                   </span>
                 )}
               </div>

@@ -36,9 +36,9 @@ export default function WorkoutPage() {
     queryKey: ['/api/workouts']
   });
 
-  // Get workouts for current day
+  // Get workouts for current day (should only be one per day)
   const currentDayWorkouts = workouts?.filter(w => w.assignedDays.includes(activeDay)) || [];
-  const currentWorkout = currentDayWorkouts[0]; // Use first workout for the day
+  const currentWorkout = currentDayWorkouts[0]; // Each day has exactly one workout
 
   // Fetch user settings
   const { data: userSettings, isLoading: isSettingsLoading } = useQuery({
@@ -282,7 +282,7 @@ export default function WorkoutPage() {
       const workout = workouts?.find(w => w.id === assignment.workoutId);
       toast({
         title: "Workout Assigned",
-        description: `"${workout?.name}" is now available on Day ${assignment.day}`
+        description: `"${workout?.name}" is now assigned to Day ${assignment.day}`
       });
     },
     onError: () => {

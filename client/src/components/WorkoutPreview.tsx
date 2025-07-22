@@ -84,7 +84,7 @@ export function WorkoutPreview({
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger disabled={isUpdating}>
                         <Calendar className="w-4 h-4 mr-2" />
-                        Add to Day
+                        Assign to Day
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
                         {Array.from({ length: maxDays }, (_, i) => i + 1).map((day) => (

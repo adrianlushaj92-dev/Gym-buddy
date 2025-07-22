@@ -124,6 +124,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async assignWorkoutToDay(workoutId: number, day: number): Promise<WorkoutDay> {
+    // First, remove any existing workout assignment for this day
+    await db.delete(workoutDays).where(eq(workoutDays.day, day));
+    
+    // Then assign the new workout to this day
     const [assignment] = await db.insert(workoutDays)
       .values({ workoutId, day })
       .returning();
