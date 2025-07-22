@@ -18,15 +18,9 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
   const workoutLabels = Array.from({ length: maxDays }, (_, i) => {
     const day = i + 1;
     const workoutsForDay = workouts?.filter(w => w.assignedDays.includes(day)) || [];
-    const defaultLabel = defaultLabels[day as keyof typeof defaultLabels];
     
-    // Each day can only have one workout, so show its name or default label
-    let label;
-    if (workoutsForDay.length > 0) {
-      label = workoutsForDay[0].name; // Only one workout per day
-    } else {
-      label = defaultLabel || `Training Day ${day}`;
-    }
+    // Each day can only have one workout, so show its name or empty string
+    const label = workoutsForDay.length > 0 ? workoutsForDay[0].name : "";
     
     return {
       day,
@@ -53,7 +47,7 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
               <div className="text-sm">
                 Day {day}
               </div>
-              <div className="text-xs text-muted-foreground">{label}</div>
+              {label && <div className="text-xs text-muted-foreground">{label}</div>}
             </button>
           ))}
         </div>
