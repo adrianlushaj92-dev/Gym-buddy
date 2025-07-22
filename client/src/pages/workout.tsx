@@ -474,7 +474,7 @@ export default function WorkoutPage() {
           )}
 
           {/* In-Progress Workouts Section */}
-          {!currentSession && inProgressSessions && inProgressSessions.length > 0 && (
+          {!currentSession && inProgressSessions && inProgressSessions.filter(session => !session.completed).length > 0 && (
             <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
               <div className="p-4 border-b border-border">
                 <h3 className="text-lg font-semibold text-card-foreground">In Progress</h3>
