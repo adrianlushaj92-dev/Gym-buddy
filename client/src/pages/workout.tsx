@@ -556,18 +556,35 @@ export default function WorkoutPage() {
             </div>
           )}
 
-          {/* Quick Start Workout */}
+          {/* Today's Workout Details */}
           {!currentSession && currentWorkout && (
             <div className="bg-card rounded-xl p-4 border border-border">
-              <div className="flex items-center justify-between">
+              <div className="space-y-4">
                 <div>
                   <h3 className="text-lg font-semibold text-card-foreground">Today's Workout</h3>
                   <p className="text-sm text-muted-foreground">{currentWorkout.name}</p>
                 </div>
+                
+                <div className="space-y-3">
+                  {currentWorkout.exercises.map((exercise, index) => (
+                    <div key={index} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                      <div className="flex-1">
+                        <p className="font-medium text-card-foreground">{exercise.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {exercise.muscleGroups.join(", ")}
+                        </p>
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {exercise.targetSets} sets × {exercise.targetReps} reps
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
                 <Button
                   onClick={() => createSessionMutation.mutate(currentWorkout.id)}
                   disabled={createSessionMutation.isPending}
-                  className="bg-primary hover:bg-primary/90"
+                  className="w-full bg-primary hover:bg-primary/90"
                 >
                   {createSessionMutation.isPending ? "Starting..." : "Start Workout"}
                 </Button>
