@@ -45,7 +45,7 @@ export default function WorkoutPage() {
     queryKey: ['/api/user-settings']
   });
 
-  const maxDays = (userSettings?.maxDays as number) || 3;
+  const maxDays = (userSettings as any)?.maxDays || 3;
 
   // Fetch in-progress sessions for swipe-to-delete
   const { data: inProgressSessions } = useQuery<WorkoutSession[]>({
@@ -180,24 +180,29 @@ export default function WorkoutPage() {
     if (!currentSession) return;
     
     const finalDuration = finishWorkout();
-    const isCompleted = sessionExercises.every(ex => ex.completed);
+    const isFullyCompleted = sessionExercises.every(ex => ex.completed);
     
     updateSessionMutation.mutate({
       exercises: sessionExercises,
       duration: finalDuration,
-      completed: isCompleted
+      completed: true // Always mark as completed when user finishes
+    }, {
+      onSuccess: () => {
+        // Reset session state after successful update
+        setCurrentSession(null);
+        setSessionExercises([]);
+        
+        // Invalidate queries to refresh all data
+        queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
+        
+        toast({
+          title: isFullyCompleted ? "Workout Complete! 🎉" : "Workout Finished",
+          description: isFullyCompleted 
+            ? `Great job! You completed all exercises in ${formatDuration(finalDuration)}`
+            : `Workout saved to history with ${formatDuration(finalDuration)} duration`
+        });
+      }
     });
-    
-    toast({
-      title: isCompleted ? "Workout Complete! 🎉" : "Workout Saved",
-      description: isCompleted 
-        ? `Great job! You completed all exercises in ${formatDuration(finalDuration)}`
-        : "Your progress has been saved"
-    });
-    
-    // Reset session
-    setCurrentSession(null);
-    setSessionExercises([]);
   };
 
   // Calculate progress
@@ -230,7 +235,7 @@ export default function WorkoutPage() {
     if (!workout) return;
     
     // Switch to the workout's day
-    setActiveDay(workout.day);
+    setActiveDay(workout.assignedDays[0] || 1);
     
     // Start the workout
     createSessionMutation.mutate(workoutId);
@@ -368,7 +373,7 @@ export default function WorkoutPage() {
       queryClient.invalidateQueries({ queryKey: ['/api/user-settings'] });
       toast({
         title: "Training Day Added",
-        description: `Day ${((userSettings?.maxDays as number) || 3) + 1} is now available for workouts`
+        description: `Day ${((userSettings as any)?.maxDays || 3) + 1} is now available for workouts`
       });
     },
     onError: () => {
@@ -431,7 +436,7 @@ export default function WorkoutPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-card-foreground">{currentWorkout.name}</h2>
                   <div className="flex items-center space-x-2">
-                    <p className="text-muted-foreground text-sm">Today • Day {currentWorkout.day}</p>
+                    <p className="text-muted-foreground text-sm">Today • Day {currentWorkout.assignedDays[0] || 1}</p>
                     <span className="text-muted-foreground text-sm">•</span>
                     <WeekEditor />
                   </div>
