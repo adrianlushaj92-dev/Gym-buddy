@@ -538,13 +538,31 @@ export default function WorkoutPage() {
             </div>
           )}
 
-          {/* Workout Previews for Other Days */}
-          {!currentSession && workouts && (
-            <div className="space-y-4">
+          {/* Manage Workouts Link */}
+          {!currentSession && (
+            <div className="bg-card rounded-xl p-4 border border-border">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
-                  <p className="text-sm text-muted-foreground">{maxDays} training days available</p>
+                  <h3 className="text-lg font-semibold text-card-foreground">Manage Workouts</h3>
+                  <p className="text-sm text-muted-foreground">View and organize all your workouts</p>
+                </div>
+                <Button
+                  onClick={() => setLocation("/all-workouts")}
+                  variant="outline"
+                >
+                  All Workouts
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Start Workout */}
+          {!currentSession && currentWorkout && (
+            <div className="bg-card rounded-xl p-4 border border-border">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-card-foreground">Today's Workout</h3>
+                  <p className="text-sm text-muted-foreground">{currentWorkout.name}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button
