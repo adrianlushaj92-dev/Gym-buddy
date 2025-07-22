@@ -1,311 +1,264 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWorkoutSessionSchema, insertWorkoutSchema, insertUserSettingsSchema, insertUserProfileSchema } from "@shared/schema";
+import { 
+  insertTransactionSchema, 
+  insertCategorySchema, 
+  insertUserProfileSchema, 
+  insertSettingsSchema 
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get all workouts with their assigned days
-  app.get("/api/workouts", async (req, res) => {
+  // Transactions endpoints
+  app.get("/api/transactions", async (req, res) => {
     try {
-      const workouts = await storage.getWorkouts();
-      res.json(workouts);
+      const { year } = req.query;
+      const transactions = await storage.getTransactions(year as string);
+      res.json(transactions);
     } catch (error) {
-      console.error('Error fetching workouts:', error);
-      res.status(500).json({ message: "Failed to fetch workouts" });
+      console.error('Error fetching transactions:', error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
     }
   });
 
-  // Create new workout
-  app.post("/api/workouts", async (req, res) => {
+  app.get("/api/transactions/:id", async (req, res) => {
     try {
-      const { day, days, ...workoutData } = req.body;
-      const parseResult = insertWorkoutSchema.safeParse(workoutData);
+      const id = parseInt(req.params.id);
+      const transaction = await storage.getTransaction(id);
+      if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error fetching transaction:', error);
+      res.status(500).json({ message: "Failed to fetch transaction" });
+    }
+  });
+
+  app.post("/api/transactions", async (req, res) => {
+    try {
+      const parseResult = insertTransactionSchema.safeParse(req.body);
       if (!parseResult.success) {
-        return res.status(400).json({ message: "Invalid workout data", errors: parseResult.error.errors });
+        return res.status(400).json({ 
+          message: "Invalid transaction data", 
+          errors: parseResult.error.errors 
+        });
       }
 
-      // Handle both single day and multiple days
-      const assignedDays = days ? days : (day ? [day] : []);
-      
-      const workout = await storage.createWorkout(parseResult.data, assignedDays);
-      res.status(201).json(workout);
+      const transaction = await storage.createTransaction(parseResult.data);
+      res.status(201).json(transaction);
     } catch (error) {
-      console.error('Error creating workout:', error);
-      res.status(500).json({ message: "Failed to create workout" });
+      console.error('Error creating transaction:', error);
+      res.status(500).json({ message: "Failed to create transaction" });
     }
   });
 
-  // Delete workout
-  app.delete("/api/workouts/:id", async (req, res) => {
+  app.put("/api/transactions/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const deleted = await storage.deleteWorkout(id);
+      const parseResult = insertTransactionSchema.partial().safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid transaction data", 
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const transaction = await storage.updateTransaction(id, parseResult.data);
+      if (!transaction) {
+        return res.status(404).json({ message: "Transaction not found" });
+      }
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      res.status(500).json({ message: "Failed to update transaction" });
+    }
+  });
+
+  app.delete("/api/transactions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteTransaction(id);
       if (!deleted) {
-        return res.status(404).json({ message: "Workout not found" });
+        return res.status(404).json({ message: "Transaction not found" });
       }
-      res.json({ message: "Workout deleted successfully" });
+      res.json({ message: "Transaction deleted successfully" });
     } catch (error) {
-      console.error('Error deleting workout:', error);
-      res.status(500).json({ message: "Failed to delete workout" });
+      console.error('Error deleting transaction:', error);
+      res.status(500).json({ message: "Failed to delete transaction" });
     }
   });
 
-  // Update workout (for changing day assignment)
-  app.put("/api/workouts/:id", async (req, res) => {
+  // Categories endpoints
+  app.get("/api/categories", async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
-      const updateData = req.body;
-      
-      const updatedWorkout = await storage.updateWorkout(id, updateData);
-      if (!updatedWorkout) {
-        return res.status(404).json({ message: "Workout not found" });
-      }
-      res.json(updatedWorkout);
-    } catch (error) {
-      console.error('Error updating workout:', error);
-      res.status(500).json({ message: "Failed to update workout" });
-    }
-  });
-
-  // Get specific workout
-  app.get("/api/workouts/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const workout = await storage.getWorkout(id);
-      if (!workout) {
-        return res.status(404).json({ message: "Workout not found" });
-      }
-      res.json(workout);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch workout" });
-    }
-  });
-
-  // Create workout session
-  app.post("/api/workout-sessions", async (req, res) => {
-    try {
-      const sessionData = insertWorkoutSessionSchema.parse(req.body);
-      const session = await storage.createWorkoutSession(sessionData);
-      res.status(201).json(session);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid session data", errors: error.errors });
-      }
-      res.status(500).json({ message: "Failed to create workout session" });
-    }
-  });
-
-  // Update workout session
-  app.put("/api/workout-sessions/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const sessionData = insertWorkoutSessionSchema.partial().parse(req.body);
-      const session = await storage.updateWorkoutSession(id, sessionData);
-      if (!session) {
-        return res.status(404).json({ message: "Workout session not found" });
-      }
-      res.json(session);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid session data", errors: error.errors });
-      }
-      res.status(500).json({ message: "Failed to update workout session" });
-    }
-  });
-
-  // Delete workout session
-  app.delete("/api/workout-sessions/:id", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const deleted = await storage.deleteWorkoutSession(id);
-      if (!deleted) {
-        return res.status(404).json({ message: "Workout session not found" });
-      }
-      res.json({ message: "Workout session deleted" });
-    } catch (error) {
-      res.status(500).json({ message: "Failed to delete workout session" });
-    }
-  });
-
-  // Get workout sessions
-  app.get("/api/workout-sessions", async (req, res) => {
-    try {
-      const workoutId = req.query.workoutId ? parseInt(req.query.workoutId as string) : undefined;
-      
-      if (workoutId) {
-        const sessions = await storage.getWorkoutSessionsByWorkoutId(workoutId);
-        res.json(sessions);
+      const { type } = req.query;
+      let categories;
+      if (type && (type === 'income' || type === 'expense')) {
+        categories = await storage.getCategoriesByType(type);
       } else {
-        const sessions = await storage.getWorkoutSessions();
-        res.json(sessions);
+        categories = await storage.getCategories();
       }
+      res.json(categories);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch workout sessions" });
+      console.error('Error fetching categories:', error);
+      res.status(500).json({ message: "Failed to fetch categories" });
     }
   });
 
-  // Get latest session for a workout
-  app.get("/api/workouts/:id/latest-session", async (req, res) => {
+  app.post("/api/categories", async (req, res) => {
     try {
-      const workoutId = parseInt(req.params.id);
-      const session = await storage.getLatestSessionByWorkoutId(workoutId);
-      if (!session) {
-        return res.status(404).json({ message: "No sessions found for this workout" });
+      const parseResult = insertCategorySchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid category data", 
+          errors: parseResult.error.errors 
+        });
       }
-      res.json(session);
+
+      const category = await storage.createCategory(parseResult.data);
+      res.status(201).json(category);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch latest session" });
+      console.error('Error creating category:', error);
+      res.status(500).json({ message: "Failed to create category" });
     }
   });
 
-  // Get user settings
-  app.get("/api/user-settings", async (req, res) => {
+  app.delete("/api/categories/:id", async (req, res) => {
     try {
-      const settings = await storage.getUserSettings();
-      res.json(settings);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch user settings" });
-    }
-  });
-
-  // Update user settings
-  app.put("/api/user-settings", async (req, res) => {
-    try {
-      const settingsData = insertUserSettingsSchema.partial().parse(req.body);
-      const settings = await storage.updateUserSettings(settingsData);
-      res.json(settings);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid settings data", errors: error.errors });
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteCategory(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Category not found" });
       }
-      res.status(500).json({ message: "Failed to update user settings" });
-    }
-  });
-
-  // Add training day
-  app.post("/api/add-training-day", async (req, res) => {
-    try {
-      const settings = await storage.addTrainingDay();
-      res.json(settings);
+      res.json({ message: "Category deleted successfully" });
     } catch (error) {
-      console.error('Error adding training day:', error);
-      res.status(500).json({ message: "Failed to add training day" });
+      console.error('Error deleting category:', error);
+      res.status(500).json({ message: "Failed to delete category" });
     }
   });
 
-  // Assign workout to day
-  app.post("/api/workouts/:id/assign-day", async (req, res) => {
+  // Reports endpoints
+  app.get("/api/reports/summary", async (req, res) => {
     try {
-      const workoutId = parseInt(req.params.id);
-      const { day } = req.body;
-      
-      if (!day || typeof day !== 'number') {
-        return res.status(400).json({ message: "Day is required and must be a number" });
-      }
-      
-      const assignment = await storage.assignWorkoutToDay(workoutId, day);
-      res.status(201).json(assignment);
+      const { year } = req.query;
+      const summary = await storage.getTransactionSummary(year as string);
+      res.json(summary);
     } catch (error) {
-      console.error('Error assigning workout to day:', error);
-      res.status(500).json({ message: "Failed to assign workout to day" });
+      console.error('Error fetching transaction summary:', error);
+      res.status(500).json({ message: "Failed to fetch transaction summary" });
     }
   });
 
-  // Get workouts for specific day
-  app.get("/api/workouts/day/:day", async (req, res) => {
+  app.get("/api/reports/categories", async (req, res) => {
     try {
-      const day = parseInt(req.params.day);
-      const workouts = await storage.getWorkoutsForDay(day);
-      res.json(workouts);
+      const { year } = req.query;
+      const categorySummary = await storage.getCategorySummary(year as string);
+      res.json(categorySummary);
     } catch (error) {
-      console.error('Error fetching workouts for day:', error);
-      res.status(500).json({ message: "Failed to fetch workouts for day" });
+      console.error('Error fetching category summary:', error);
+      res.status(500).json({ message: "Failed to fetch category summary" });
     }
   });
 
-  // Remove workout from day
-  app.delete("/api/workouts/:id/day/:day", async (req, res) => {
-    try {
-      const workoutId = parseInt(req.params.id);
-      const day = parseInt(req.params.day);
-      
-      const removed = await storage.removeWorkoutFromDay(workoutId, day);
-      if (!removed) {
-        return res.status(404).json({ message: "Workout assignment not found" });
-      }
-      
-      res.json({ message: "Workout removed from day successfully" });
-    } catch (error) {
-      console.error('Error removing workout from day:', error);
-      res.status(500).json({ message: "Failed to remove workout from day" });
-    }
-  });
-
-  // Delete training day (removes all workouts from that day and reduces maxDays)
-  app.delete("/api/training-day/:day", async (req, res) => {
-    try {
-      const day = parseInt(req.params.day);
-      
-      const result = await storage.deleteTrainingDay(day);
-      if (!result) {
-        return res.status(404).json({ message: "Training day not found or cannot be deleted" });
-      }
-      
-      res.json(result);
-    } catch (error) {
-      console.error('Error deleting training day:', error);
-      res.status(500).json({ message: "Failed to delete training day" });
-    }
-  });
-
-  // Get user profile
+  // User profile endpoints
   app.get("/api/profile", async (req, res) => {
     try {
       const profile = await storage.getUserProfile();
-      if (!profile) {
-        return res.status(404).json({ message: "Profile not found" });
-      }
       res.json(profile);
     } catch (error) {
-      console.error('Error fetching profile:', error);
-      res.status(500).json({ message: "Failed to fetch profile" });
+      console.error('Error fetching user profile:', error);
+      res.status(500).json({ message: "Failed to fetch user profile" });
     }
   });
 
-  // Create user profile
   app.post("/api/profile", async (req, res) => {
     try {
       const parseResult = insertUserProfileSchema.safeParse(req.body);
       if (!parseResult.success) {
-        return res.status(400).json({ message: "Invalid profile data", errors: parseResult.error.errors });
+        return res.status(400).json({ 
+          message: "Invalid profile data", 
+          errors: parseResult.error.errors 
+        });
       }
 
       const profile = await storage.createUserProfile(parseResult.data);
       res.status(201).json(profile);
     } catch (error) {
-      console.error('Error creating profile:', error);
-      res.status(500).json({ message: "Failed to create profile" });
+      console.error('Error creating user profile:', error);
+      res.status(500).json({ message: "Failed to create user profile" });
     }
   });
 
-  // Update user profile
   app.put("/api/profile", async (req, res) => {
     try {
       const parseResult = insertUserProfileSchema.partial().safeParse(req.body);
       if (!parseResult.success) {
-        return res.status(400).json({ message: "Invalid profile data", errors: parseResult.error.errors });
+        return res.status(400).json({ 
+          message: "Invalid profile data", 
+          errors: parseResult.error.errors 
+        });
       }
 
       const profile = await storage.updateUserProfile(parseResult.data);
       if (!profile) {
-        return res.status(404).json({ message: "Profile not found" });
+        return res.status(404).json({ message: "User profile not found" });
       }
-
       res.json(profile);
     } catch (error) {
-      console.error('Error updating profile:', error);
-      res.status(500).json({ message: "Failed to update profile" });
+      console.error('Error updating user profile:', error);
+      res.status(500).json({ message: "Failed to update user profile" });
+    }
+  });
+
+  // Settings endpoints
+  app.get("/api/settings", async (req, res) => {
+    try {
+      const settings = await storage.getSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error('Error fetching settings:', error);
+      res.status(500).json({ message: "Failed to fetch settings" });
+    }
+  });
+
+  app.post("/api/settings", async (req, res) => {
+    try {
+      const parseResult = insertSettingsSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid settings data", 
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const settings = await storage.createSettings(parseResult.data);
+      res.status(201).json(settings);
+    } catch (error) {
+      console.error('Error creating settings:', error);
+      res.status(500).json({ message: "Failed to create settings" });
+    }
+  });
+
+  app.put("/api/settings", async (req, res) => {
+    try {
+      const parseResult = insertSettingsSchema.partial().safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid settings data", 
+          errors: parseResult.error.errors 
+        });
+      }
+
+      const settings = await storage.updateSettings(parseResult.data);
+      if (!settings) {
+        return res.status(404).json({ message: "Settings not found" });
+      }
+      res.json(settings);
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      res.status(500).json({ message: "Failed to update settings" });
     }
   });
 

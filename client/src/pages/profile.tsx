@@ -1,229 +1,252 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { User, Save } from "lucide-react";
+import { User, Save, Building, Hash, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BottomNavigation } from "@/components/BottomNavigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-
-interface UserProfile {
-  id: number;
-  name: string;
-  weight: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { insertUserProfileSchema, type InsertUserProfile, type UserProfile } from "@shared/schema";
+import { queryClient } from "@/lib/queryClient";
 
 export default function ProfilePage() {
   const { toast } = useToast();
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    weight: 0
-  });
 
-  // Fetch user profile
   const { data: profile, isLoading } = useQuery<UserProfile>({
-    queryKey: ['/api/profile'],
-    retry: false // Don't retry if profile doesn't exist yet
+    queryKey: ['/api/profile']
   });
 
-  // Create or update profile mutation
+  const form = useForm<InsertUserProfile>({
+    resolver: zodResolver(insertUserProfileSchema),
+    defaultValues: {
+      name: "",
+      businessName: "",
+      abn: "",
+      tfn: "",
+      financialYear: "2024-25"
+    }
+  });
+
+  // Update form when profile data loads
+  useEffect(() => {
+    if (profile) {
+      form.reset({
+        name: profile.name,
+        businessName: profile.businessName || "",
+        abn: profile.abn || "",
+        tfn: profile.tfn || "",
+        financialYear: profile.financialYear
+      });
+    }
+  }, [profile, form]);
+
   const saveProfileMutation = useMutation({
-    mutationFn: async (profileData: { name: string; weight: number }) => {
+    mutationFn: async (profileData: InsertUserProfile) => {
       const method = profile ? 'PUT' : 'POST';
-      const response = await apiRequest(method, '/api/profile', profileData);
+      const response = await fetch('/api/profile', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profileData)
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to save profile');
+      }
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/profile'] });
-      setIsEditing(false);
       toast({
         title: "Profile Saved",
         description: "Your profile information has been updated successfully."
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Save Failed",
-        description: "Something went wrong while saving your profile."
+        description: error.message || "Something went wrong while saving your profile.",
+        variant: "destructive",
       });
     }
   });
 
-  // Initialize form data when profile loads or when starting to edit
-  const handleStartEditing = () => {
-    setFormData({
-      name: profile?.name || "",
-      weight: profile?.weight || 0
-    });
-    setIsEditing(true);
+  const onSubmit = (data: InsertUserProfile) => {
+    saveProfileMutation.mutate(data);
   };
 
-  const handleSave = () => {
-    if (!formData.name.trim()) {
-      toast({
-        title: "Name Required",
-        description: "Please enter your name."
-      });
-      return;
-    }
-
-    if (formData.weight <= 0) {
-      toast({
-        title: "Valid Weight Required",
-        description: "Please enter a valid weight."
-      });
-      return;
-    }
-
-    saveProfileMutation.mutate(formData);
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
-    setFormData({ name: "", weight: 0 });
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center">Loading profile...</div>
-        </div>
-        <BottomNavigation />
-      </div>
-    );
-  }
+  const financialYears = [
+    "2024-25",
+    "2023-24", 
+    "2022-23",
+    "2021-22"
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-6 pb-20">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <User className="w-8 h-8 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Profile</h1>
-            <p className="text-muted-foreground">Manage your personal information</p>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+            Profile & Settings
+          </h1>
+          <p className="text-slate-600 dark:text-slate-400">
+            Manage your business details and financial year settings
+          </p>
         </div>
 
-        {/* Profile Card */}
-        <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
-          {!profile && !isEditing ? (
-            // No profile exists yet
-            <div className="text-center py-8">
-              <User className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-card-foreground mb-2">No Profile Yet</h3>
-              <p className="text-muted-foreground mb-6">Create your profile to get started</p>
-              <Button
-                onClick={handleStartEditing}
-                className="bg-primary hover:bg-primary/90"
-              >
-                Create Profile
-              </Button>
-            </div>
-          ) : isEditing ? (
-            // Editing form
-            <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-card-foreground">
-                {profile ? "Edit Profile" : "Create Profile"}
-              </h3>
-              
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="name" className="text-sm font-medium text-card-foreground">
-                    Name
-                  </Label>
-                  <Input
-                    id="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Enter your name"
-                    className="mt-1"
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <User className="w-5 h-5 mr-2" />
+              Business Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="text-center py-8">Loading profile...</div>
+            ) : (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter your full name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
 
-                <div>
-                  <Label htmlFor="weight" className="text-sm font-medium text-card-foreground">
-                    Weight (kg)
-                  </Label>
-                  <Input
-                    id="weight"
-                    type="number"
-                    value={formData.weight || ""}
-                    onChange={(e) => setFormData(prev => ({ ...prev, weight: parseFloat(e.target.value) || 0 }))}
-                    placeholder="Enter your weight"
-                    min="0"
-                    step="0.1"
-                    className="mt-1"
+                  <FormField
+                    control={form.control}
+                    name="businessName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Name (Optional)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter your business name"
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-              </div>
 
-              <div className="flex gap-3 pt-4">
-                <Button
-                  onClick={handleSave}
-                  disabled={saveProfileMutation.isPending}
-                  className="bg-primary hover:bg-primary/90"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {saveProfileMutation.isPending ? "Saving..." : "Save Profile"}
-                </Button>
-                <Button
-                  onClick={handleCancel}
-                  variant="outline"
-                  disabled={saveProfileMutation.isPending}
-                >
-                  Cancel
-                </Button>
-              </div>
+                  <FormField
+                    control={form.control}
+                    name="abn"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ABN (Optional)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Australian Business Number"
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="tfn"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>TFN (Optional)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Tax File Number"
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="financialYear"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Current Financial Year</FormLabel>
+                        <FormControl>
+                          <Select value={field.value} onValueChange={field.onChange}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select financial year" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {financialYears.map((year) => (
+                                <SelectItem key={year} value={year}>
+                                  FY {year}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-blue-600 hover:bg-blue-700"
+                    disabled={saveProfileMutation.isPending}
+                  >
+                    <Save className="w-4 h-4 mr-2" />
+                    {saveProfileMutation.isPending ? 'Saving...' : 'Save Profile'}
+                  </Button>
+                </form>
+              </Form>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Information Card */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <FileText className="w-5 h-5 mr-2" />
+              About This Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="prose dark:prose-invert max-w-none">
+              <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                This information helps organize your financial records and ensures proper reporting for tax purposes.
+              </p>
+              <ul className="text-sm text-slate-600 dark:text-slate-400 space-y-2">
+                <li>• <strong>Full Name:</strong> Used on all financial reports and exports</li>
+                <li>• <strong>Business Name:</strong> If you operate a business, this will appear on reports</li>
+                <li>• <strong>ABN:</strong> Australian Business Number for business tax reporting</li>
+                <li>• <strong>TFN:</strong> Tax File Number for individual tax purposes</li>
+                <li>• <strong>Financial Year:</strong> Determines the reporting period for your transactions</li>
+              </ul>
+              <p className="text-xs text-slate-500 mt-4">
+                All information is stored securely and used only for generating your financial reports.
+              </p>
             </div>
-          ) : (
-            // Display profile
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-card-foreground">Your Profile</h3>
-                <Button
-                  onClick={handleStartEditing}
-                  variant="outline"
-                  size="sm"
-                >
-                  Edit
-                </Button>
-              </div>
-
-              <div className="grid gap-4">
-                <div className="bg-muted/50 rounded-lg p-4">
-                  <Label className="text-sm font-medium text-muted-foreground">Name</Label>
-                  <p className="text-lg font-medium text-card-foreground mt-1">{profile.name}</p>
-                </div>
-
-                <div className="bg-muted/50 rounded-lg p-4">
-                  <Label className="text-sm font-medium text-muted-foreground">Weight</Label>
-                  <p className="text-lg font-medium text-card-foreground mt-1">{profile.weight} kg</p>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-border">
-                <p className="text-sm text-muted-foreground">
-                  Profile created: {new Date(profile.createdAt).toLocaleDateString()}
-                </p>
-                {profile.updatedAt !== profile.createdAt && (
-                  <p className="text-sm text-muted-foreground">
-                    Last updated: {new Date(profile.updatedAt).toLocaleDateString()}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+          </CardContent>
+        </Card>
       </div>
-
-      <BottomNavigation />
     </div>
   );
 }
