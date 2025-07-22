@@ -1,18 +1,46 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Play } from "lucide-react";
+import { ChevronDown, ChevronUp, Play, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { Workout } from "@shared/schema";
 
 interface WorkoutPreviewProps {
   workout: Workout;
   className?: string;
   onStartWorkout?: (workoutId: number) => void;
+  onDeleteWorkout?: (workoutId: number) => void;
   isStarting?: boolean;
+  isDeleting?: boolean;
+  canDelete?: boolean;
 }
 
-export function WorkoutPreview({ workout, className, onStartWorkout, isStarting }: WorkoutPreviewProps) {
+export function WorkoutPreview({ 
+  workout, 
+  className, 
+  onStartWorkout, 
+  onDeleteWorkout, 
+  isStarting, 
+  isDeleting,
+  canDelete = true 
+}: WorkoutPreviewProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   return (
     <div className={cn("bg-card rounded-xl shadow-sm border border-border overflow-hidden", className)}>
@@ -27,13 +55,38 @@ export function WorkoutPreview({ workout, className, onStartWorkout, isStarting 
               {workout.exercises.length} exercises • Day {workout.day}
             </p>
           </div>
-          <Button variant="ghost" size="sm" className="p-2">
-            {isExpanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
+          <div className="flex items-center space-x-1">
+            {canDelete && onDeleteWorkout && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="p-2">
+                    <MoreHorizontal className="w-4 h-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem 
+                    className="text-destructive focus:text-destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDeleteDialog(true);
+                    }}
+                    disabled={isDeleting}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Workout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
-          </Button>
+            
+            <Button variant="ghost" size="sm" className="p-2">
+              {isExpanded ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -87,6 +140,30 @@ export function WorkoutPreview({ workout, className, onStartWorkout, isStarting 
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Workout</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{workout.name}"? This action cannot be undone and will also delete all workout sessions for this workout.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                onDeleteWorkout?.(workout.id);
+                setShowDeleteDialog(false);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete Workout
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

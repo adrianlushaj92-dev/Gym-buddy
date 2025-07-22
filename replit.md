@@ -77,6 +77,8 @@ Preferred communication style: Simple, everyday language.
 ### API Endpoints
 - `GET /api/workouts` - Fetch all workout templates
 - `GET /api/workouts/:id` - Fetch specific workout
+- `POST /api/workouts` - Create new custom workout
+- `DELETE /api/workouts/:id` - Delete custom workout (with confirmation)
 - `POST /api/workout-sessions` - Create new workout session
 - `PUT /api/workout-sessions/:id` - Update workout session
 - `DELETE /api/workout-sessions/:id` - Delete workout session

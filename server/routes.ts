@@ -31,6 +31,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete workout
+  app.delete("/api/workouts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteWorkout(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Workout not found" });
+      }
+      res.json({ message: "Workout deleted successfully" });
+    } catch (error) {
+      console.error('Error deleting workout:', error);
+      res.status(500).json({ message: "Failed to delete workout" });
+    }
+  });
+
   // Get specific workout
   app.get("/api/workouts/:id", async (req, res) => {
     try {

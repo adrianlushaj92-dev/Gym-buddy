@@ -228,6 +228,32 @@ export default function WorkoutPage() {
     createSessionMutation.mutate(workoutId);
   };
 
+  // Delete workout mutation
+  const deleteWorkoutMutation = useMutation({
+    mutationFn: async (workoutId: number) => {
+      const response = await fetch(`/api/workouts/${workoutId}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete workout');
+      }
+    },
+    onSuccess: () => {
+      // Invalidate workouts query to refresh the list
+      queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      toast({
+        title: "Workout Deleted",
+        description: "The workout has been successfully deleted."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Something went wrong while deleting the workout."
+      });
+    }
+  });
+
   const unlockedExercises = getUnlockedExercises();
 
   if (!workouts) {
@@ -407,7 +433,10 @@ export default function WorkoutPage() {
                     key={workout.id} 
                     workout={workout}
                     onStartWorkout={startWorkoutFromPreview}
+                    onDeleteWorkout={deleteWorkoutMutation.mutate}
                     isStarting={createSessionMutation.isPending}
+                    isDeleting={deleteWorkoutMutation.isPending}
+                    canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
                   />
                 ))}
             </div>
