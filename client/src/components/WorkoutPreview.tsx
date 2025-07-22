@@ -35,6 +35,7 @@ interface WorkoutPreviewProps {
   isUpdating?: boolean;
   canDelete?: boolean;
   canMove?: boolean;
+  maxDays?: number;
 }
 
 export function WorkoutPreview({ 
@@ -47,7 +48,8 @@ export function WorkoutPreview({
   isDeleting,
   isUpdating,
   canDelete = true,
-  canMove = true
+  canMove = true,
+  maxDays = 3
 }: WorkoutPreviewProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -81,7 +83,7 @@ export function WorkoutPreview({
                         Move to Day
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
-                        {[1, 2, 3].map((day) => (
+                        {Array.from({ length: maxDays }, (_, i) => i + 1).map((day) => (
                           <DropdownMenuItem
                             key={day}
                             onClick={(e) => {

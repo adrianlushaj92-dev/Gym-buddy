@@ -39,6 +39,13 @@ export default function WorkoutPage() {
   // Get current workout
   const currentWorkout = workouts?.find(w => w.day === activeDay);
 
+  // Fetch user settings
+  const { data: userSettings, isLoading: isSettingsLoading } = useQuery({
+    queryKey: ['/api/user-settings']
+  });
+
+  const maxDays = userSettings?.maxDays || 3;
+
   // Fetch in-progress sessions for swipe-to-delete
   const { data: inProgressSessions } = useQuery<WorkoutSession[]>({
     queryKey: ['/api/workout-sessions'],
@@ -285,6 +292,33 @@ export default function WorkoutPage() {
     }
   });
 
+  // Add training day mutation
+  const addDayMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/add-training-day', {
+        method: 'POST'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to add training day');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate user settings query to refresh maxDays
+      queryClient.invalidateQueries({ queryKey: ['/api/user-settings'] });
+      toast({
+        title: "Training Day Added",
+        description: `Day ${(userSettings?.maxDays || 3) + 1} is now available for workouts`
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Add Day Failed",
+        description: "Something went wrong while adding a new training day."
+      });
+    }
+  });
+
   const unlockedExercises = getUnlockedExercises();
 
   if (!workouts) {
@@ -447,15 +481,29 @@ export default function WorkoutPage() {
           {!currentSession && workouts && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
-                <Button
-                  onClick={() => setLocation("/create-workout")}
-                  size="sm"
-                  className="bg-primary hover:bg-primary/90"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  New Workout
-                </Button>
+                <div>
+                  <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
+                  <p className="text-sm text-muted-foreground">{maxDays} training days available</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => addDayMutation.mutate()}
+                    size="sm"
+                    variant="outline"
+                    disabled={addDayMutation.isPending}
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Add Day {maxDays + 1}
+                  </Button>
+                  <Button
+                    onClick={() => setLocation("/create-workout")}
+                    size="sm"
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    New Workout
+                  </Button>
+                </div>
               </div>
               {workouts
                 .sort((a, b) => a.day - b.day)
@@ -471,6 +519,7 @@ export default function WorkoutPage() {
                     isUpdating={moveWorkoutMutation.isPending}
                     canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
                     canMove={true} // All workouts can be moved to different days
+                    maxDays={maxDays}
                   />
                 ))}
             </div>

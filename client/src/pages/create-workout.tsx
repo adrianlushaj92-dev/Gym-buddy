@@ -256,20 +256,26 @@ export default function CreateWorkoutPage() {
             <div>
               <Label>Training Day</Label>
               <div className="grid grid-cols-1 gap-2 mt-2">
-                {[
-                  { day: 1, name: "Day 1 - Push + Quads" },
-                  { day: 2, name: "Day 2 - Pull + Hamstrings" },
-                  { day: 3, name: "Day 3 - Shoulders + Arms" }
-                ].map(({ day, name }) => (
-                  <Button
-                    key={day}
-                    variant={selectedDay === day ? "default" : "outline"}
-                    onClick={() => setSelectedDay(day)}
-                    className="w-full text-left justify-start"
-                  >
-                    {name}
-                  </Button>
-                ))}
+                {Array.from({ length: maxDays }, (_, i) => {
+                  const day = i + 1;
+                  const defaultNames = {
+                    1: "Day 1 - Push + Quads",
+                    2: "Day 2 - Pull + Hamstrings", 
+                    3: "Day 3 - Shoulders + Arms"
+                  };
+                  const name = defaultNames[day as keyof typeof defaultNames] || `Day ${day}`;
+                  
+                  return (
+                    <Button
+                      key={day}
+                      variant={selectedDay === day ? "default" : "outline"}
+                      onClick={() => setSelectedDay(day)}
+                      className="w-full text-left justify-start"
+                    >
+                      {name}
+                    </Button>
+                  );
+                })}
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 You can move workouts to different days later using the workout menu

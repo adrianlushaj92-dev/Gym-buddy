@@ -18,6 +18,7 @@ export interface IStorage {
   
   getUserSettings(): Promise<UserSettings>;
   updateUserSettings(settings: Partial<InsertUserSettings>): Promise<UserSettings>;
+  addTrainingDay(): Promise<UserSettings>;
   
   getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
 }
@@ -268,7 +269,7 @@ export class DatabaseStorage implements IStorage {
       // Create default settings if none exist
       const [newSettings] = await db
         .insert(userSettings)
-        .values({ currentWeek: 1 })
+        .values({ currentWeek: 1, maxDays: 3 })
         .returning();
       return newSettings;
     }
@@ -298,6 +299,13 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(workoutSessions.date))
       .limit(1);
     return session || undefined;
+  }
+
+  async addTrainingDay(): Promise<UserSettings> {
+    const currentSettings = await this.getUserSettings();
+    const newMaxDays = currentSettings.maxDays + 1;
+    
+    return this.updateUserSettings({ maxDays: newMaxDays });
   }
 }
 

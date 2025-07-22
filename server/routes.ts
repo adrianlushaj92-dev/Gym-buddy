@@ -178,6 +178,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add training day
+  app.post("/api/add-training-day", async (req, res) => {
+    try {
+      const settings = await storage.addTrainingDay();
+      res.json(settings);
+    } catch (error) {
+      console.error('Error adding training day:', error);
+      res.status(500).json({ message: "Failed to add training day" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -5,7 +5,7 @@ import { z } from "zod";
 export const workouts = pgTable("workouts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  day: integer("day").notNull(), // 1, 2, or 3
+  day: integer("day").notNull(), // Training day number (1, 2, 3, 4, etc.)
   exercises: jsonb("exercises").notNull().$type<Exercise[]>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -14,6 +14,7 @@ export const workouts = pgTable("workouts", {
 export const userSettings = pgTable("user_settings", {
   id: serial("id").primaryKey(),
   currentWeek: integer("current_week").default(1).notNull(),
+  maxDays: integer("max_days").default(3).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
