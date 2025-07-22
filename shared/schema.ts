@@ -1,57 +1,86 @@
-import { pgTable, text, serial, integer, boolean, timestamp, real, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, real, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Transactions table for all income and expense entries
-export const transactions = pgTable("transactions", {
-  id: serial("id").primaryKey(),
-  description: text("description").notNull(),
-  amount: real("amount").notNull(), // Positive for income, negative for expenses
-  category: text("category").notNull(),
-  date: date("date").notNull(),
-  type: text("type").notNull(), // 'income' or 'expense'
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
-
-// Categories table for predefined categories
-export const categories = pgTable("categories", {
+export const workouts = pgTable("workouts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  type: text("type").notNull(), // 'income' or 'expense'
+  exercises: jsonb("exercises").notNull().$type<Exercise[]>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Junction table for workout-day assignments
+export const workoutDays = pgTable("workout_days", {
+  id: serial("id").primaryKey(),
+  workoutId: integer("workout_id").notNull(),
+  day: integer("day").notNull(), // Training day number (1, 2, 3, 4, etc.)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// User settings table for storing week number and other preferences
+export const userSettings = pgTable("user_settings", {
+  id: serial("id").primaryKey(),
+  currentWeek: integer("current_week").default(1).notNull(),
+  maxDays: integer("max_days").default(3).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 // User profile table for storing personal information
 export const userProfile = pgTable("user_profile", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  businessName: text("business_name"),
-  abn: text("abn"), // Australian Business Number
-  tfn: text("tfn"), // Tax File Number
-  financialYear: text("financial_year").default("2024-25").notNull(),
+  weight: real("weight").notNull(), // in kg
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Settings table for user preferences
-export const settings = pgTable("settings", {
+export const workoutSessions = pgTable("workout_sessions", {
   id: serial("id").primaryKey(),
-  currency: text("currency").default("AUD").notNull(),
-  dateFormat: text("date_format").default("DD/MM/YYYY").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  workoutId: integer("workout_id").notNull(),
+  date: timestamp("date").defaultNow().notNull(),
+  duration: integer("duration").notNull(), // in seconds
+  completed: boolean("completed").default(false).notNull(),
+  exercises: jsonb("exercises").notNull().$type<SessionExercise[]>(),
 });
 
-export const insertTransactionSchema = createInsertSchema(transactions).omit({
+export interface Exercise {
+  id: string;
+  name: string;
+  muscleGroup: string;
+  targetSets: number;
+  lastWeight?: number;
+  lastReps?: number[];
+}
+
+export interface SessionExercise {
+  id: string;
+  name: string;
+  muscleGroup: string;
+  sets: WorkoutSet[];
+  completed: boolean;
+}
+
+export interface WorkoutSet {
+  setNumber: number;
+  weight: number;
+  reps: number;
+  completed: boolean;
+}
+
+export const insertWorkoutSchema = createInsertSchema(workouts).omit({
   id: true,
   createdAt: true,
-  updatedAt: true,
 });
 
-export const insertCategorySchema = createInsertSchema(categories).omit({
+export const insertWorkoutDaySchema = createInsertSchema(workoutDays).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertWorkoutSessionSchema = createInsertSchema(workoutSessions).omit({
+  id: true,
+  date: true,
 });
 
 export const insertUserProfileSchema = createInsertSchema(userProfile).omit({
@@ -60,34 +89,24 @@ export const insertUserProfileSchema = createInsertSchema(userProfile).omit({
   updatedAt: true,
 });
 
-export const insertSettingsSchema = createInsertSchema(settings).omit({
+export const insertUserSettingsSchema = createInsertSchema(userSettings).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
-export type InsertCategory = z.infer<typeof insertCategorySchema>;
-export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
-export type InsertSettings = z.infer<typeof insertSettingsSchema>;
-
-export type Transaction = typeof transactions.$inferSelect;
-export type Category = typeof categories.$inferSelect;
+export type InsertWorkout = z.infer<typeof insertWorkoutSchema>;
+export type InsertWorkoutDay = z.infer<typeof insertWorkoutDaySchema>;
+export type InsertWorkoutSession = z.infer<typeof insertWorkoutSessionSchema>;
+export type InsertUserSettings = z.infer<typeof insertUserSettingsSchema>;
+export type Workout = typeof workouts.$inferSelect;
+export type WorkoutDay = typeof workoutDays.$inferSelect;
+export type WorkoutSession = typeof workoutSessions.$inferSelect;
+export type UserSettings = typeof userSettings.$inferSelect;
 export type UserProfile = typeof userProfile.$inferSelect;
-export type Settings = typeof settings.$inferSelect;
+export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 
-// Transaction summary interface for reports
-export interface TransactionSummary {
-  totalIncome: number;
-  totalExpenses: number;
-  netProfit: number;
-  transactionCount: number;
-}
-
-// Category summary interface for reports
-export interface CategorySummary {
-  category: string;
-  total: number;
-  count: number;
-  type: 'income' | 'expense';
+// Extended workout type that includes assigned days
+export interface WorkoutWithDays extends Workout {
+  assignedDays: number[];
 }
