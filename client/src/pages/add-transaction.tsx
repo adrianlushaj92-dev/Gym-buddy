@@ -17,6 +17,10 @@ import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
+type FormData = Omit<InsertTransaction, 'amount'> & {
+  amount: string | number;
+};
+
 const transactionSchema = insertTransactionSchema.extend({
   amount: insertTransactionSchema.shape.amount.refine(val => val !== 0, "Amount must be greater than 0")
 });
@@ -29,11 +33,11 @@ export function AddTransactionPage() {
     queryKey: ['/api/categories']
   });
 
-  const form = useForm<InsertTransaction>({
+  const form = useForm<FormData>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       description: "",
-      amount: 0,
+      amount: "",
       category: "",
       type: "expense",
       date: format(new Date(), 'yyyy-MM-dd')
@@ -41,11 +45,12 @@ export function AddTransactionPage() {
   });
 
   const createTransactionMutation = useMutation({
-    mutationFn: async (transaction: InsertTransaction) => {
+    mutationFn: async (transaction: FormData) => {
       // Ensure amount is negative for expenses and positive for income
-      const processedTransaction = {
+      const amount = typeof transaction.amount === 'string' ? parseFloat(transaction.amount) : transaction.amount;
+      const processedTransaction: InsertTransaction = {
         ...transaction,
-        amount: transaction.type === 'expense' ? -Math.abs(transaction.amount) : Math.abs(transaction.amount)
+        amount: transaction.type === 'expense' ? -Math.abs(amount) : Math.abs(amount)
       };
       
       const response = await fetch('/api/transactions', {
@@ -77,7 +82,7 @@ export function AddTransactionPage() {
     }
   });
 
-  const onSubmit = (data: InsertTransaction) => {
+  const onSubmit = (data: FormData) => {
     createTransactionMutation.mutate(data);
   };
 
@@ -160,8 +165,16 @@ export function AddTransactionPage() {
                           type="number"
                           step="0.01"
                           placeholder="0.00"
-                          {...field}
-                          onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                          value={field.value || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "") {
+                              field.onChange("");
+                            } else {
+                              const numValue = parseFloat(value);
+                              field.onChange(isNaN(numValue) ? "" : numValue);
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />

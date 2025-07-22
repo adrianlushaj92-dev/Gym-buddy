@@ -14,6 +14,10 @@ import { insertTransactionSchema, type InsertTransaction, type Transaction, type
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+type FormData = Omit<InsertTransaction, 'amount'> & {
+  amount: string | number;
+};
+
 const transactionSchema = insertTransactionSchema.extend({
   amount: insertTransactionSchema.shape.amount.refine(val => val !== 0, "Amount must be greater than 0")
 });
@@ -33,11 +37,11 @@ export function EditTransactionPage() {
     queryKey: ['/api/categories']
   });
 
-  const form = useForm<InsertTransaction>({
+  const form = useForm<FormData>({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       description: "",
-      amount: 0,
+      amount: "",
       category: "",
       type: "expense",
       date: new Date().toISOString().split('T')[0]
@@ -58,13 +62,14 @@ export function EditTransactionPage() {
   }, [transaction, form]);
 
   const updateTransactionMutation = useMutation({
-    mutationFn: async (updates: InsertTransaction) => {
+    mutationFn: async (updates: FormData) => {
       if (!transactionId) throw new Error('Transaction ID is required');
       
       // Ensure amount is negative for expenses and positive for income
-      const processedUpdates = {
+      const amount = typeof updates.amount === 'string' ? parseFloat(updates.amount) : updates.amount;
+      const processedUpdates: InsertTransaction = {
         ...updates,
-        amount: updates.type === 'expense' ? -Math.abs(updates.amount) : Math.abs(updates.amount)
+        amount: updates.type === 'expense' ? -Math.abs(amount) : Math.abs(amount)
       };
       
       const response = await fetch(`/api/transactions/${transactionId}`, {
@@ -96,7 +101,7 @@ export function EditTransactionPage() {
     }
   });
 
-  const onSubmit = (data: InsertTransaction) => {
+  const onSubmit = (data: FormData) => {
     updateTransactionMutation.mutate(data);
   };
 
@@ -199,8 +204,16 @@ export function EditTransactionPage() {
                           type="number"
                           step="0.01"
                           placeholder="0.00"
-                          {...field}
-                          onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                          value={field.value || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "") {
+                              field.onChange("");
+                            } else {
+                              const numValue = parseFloat(value);
+                              field.onChange(isNaN(numValue) ? "" : numValue);
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />

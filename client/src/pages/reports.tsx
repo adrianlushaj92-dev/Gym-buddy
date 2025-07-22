@@ -8,7 +8,7 @@ import { Download, FileText, TrendingUp, TrendingDown } from "lucide-react";
 import type { TransactionSummary, CategorySummary, Transaction } from "@shared/schema";
 
 export default function ReportsPage() {
-  const [selectedYear, setSelectedYear] = useState("2024");
+  const [selectedYear, setSelectedYear] = useState("2025");
   
   const { data: summary, isLoading: summaryLoading } = useQuery<TransactionSummary>({
     queryKey: ['/api/reports/summary', selectedYear],

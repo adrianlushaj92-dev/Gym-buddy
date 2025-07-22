@@ -10,7 +10,7 @@ import type { TransactionSummary, Transaction } from "@shared/schema";
 import { format } from "date-fns";
 
 export function Dashboard() {
-  const [selectedYear, setSelectedYear] = useState("2024");
+  const [selectedYear, setSelectedYear] = useState("2025");
   
   const { data: summary, isLoading: summaryLoading } = useQuery<TransactionSummary>({
     queryKey: ['/api/reports/summary', selectedYear],

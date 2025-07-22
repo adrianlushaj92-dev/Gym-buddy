@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export function TransactionsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedYear, setSelectedYear] = useState("2024");
+  const [selectedYear, setSelectedYear] = useState("2025");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const { toast } = useToast();
 
