@@ -254,6 +254,37 @@ export default function WorkoutPage() {
     }
   });
 
+  // Move workout to different day mutation
+  const moveWorkoutMutation = useMutation({
+    mutationFn: async ({ workoutId, newDay }: { workoutId: number, newDay: number }) => {
+      const response = await fetch(`/api/workouts/${workoutId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ day: newDay })
+      });
+      if (!response.ok) {
+        throw new Error('Failed to move workout');
+      }
+      return response.json();
+    },
+    onSuccess: (updatedWorkout) => {
+      // Invalidate workouts query to refresh the list
+      queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      toast({
+        title: "Workout Moved",
+        description: `"${updatedWorkout.name}" moved to Day ${updatedWorkout.day}`
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Move Failed",
+        description: "Something went wrong while moving the workout."
+      });
+    }
+  });
+
   const unlockedExercises = getUnlockedExercises();
 
   if (!workouts) {
@@ -434,9 +465,12 @@ export default function WorkoutPage() {
                     workout={workout}
                     onStartWorkout={startWorkoutFromPreview}
                     onDeleteWorkout={deleteWorkoutMutation.mutate}
+                    onMoveWorkout={(workoutId, newDay) => moveWorkoutMutation.mutate({ workoutId, newDay })}
                     isStarting={createSessionMutation.isPending}
                     isDeleting={deleteWorkoutMutation.isPending}
+                    isUpdating={moveWorkoutMutation.isPending}
                     canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
+                    canMove={true} // All workouts can be moved to different days
                   />
                 ))}
             </div>

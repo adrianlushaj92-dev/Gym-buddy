@@ -46,6 +46,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update workout (for changing day assignment)
+  app.put("/api/workouts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      const updatedWorkout = await storage.updateWorkout(id, updateData);
+      if (!updatedWorkout) {
+        return res.status(404).json({ message: "Workout not found" });
+      }
+      res.json(updatedWorkout);
+    } catch (error) {
+      console.error('Error updating workout:', error);
+      res.status(500).json({ message: "Failed to update workout" });
+    }
+  });
+
   // Get specific workout
   app.get("/api/workouts/:id", async (req, res) => {
     try {

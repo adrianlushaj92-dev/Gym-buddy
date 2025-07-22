@@ -254,19 +254,26 @@ export default function CreateWorkoutPage() {
             </div>
 
             <div>
-              <Label>Workout Day</Label>
-              <div className="grid grid-cols-3 gap-2 mt-2">
-                {[1, 2, 3].map(day => (
+              <Label>Training Day</Label>
+              <div className="grid grid-cols-1 gap-2 mt-2">
+                {[
+                  { day: 1, name: "Day 1 - Push + Quads" },
+                  { day: 2, name: "Day 2 - Pull + Hamstrings" },
+                  { day: 3, name: "Day 3 - Shoulders + Arms" }
+                ].map(({ day, name }) => (
                   <Button
                     key={day}
                     variant={selectedDay === day ? "default" : "outline"}
                     onClick={() => setSelectedDay(day)}
-                    className="w-full"
+                    className="w-full text-left justify-start"
                   >
-                    Day {day}
+                    {name}
                   </Button>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                You can move workouts to different days later using the workout menu
+              </p>
             </div>
           </CardContent>
         </Card>

@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Play, Trash2, MoreHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, Play, Trash2, MoreHorizontal, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -25,9 +29,12 @@ interface WorkoutPreviewProps {
   className?: string;
   onStartWorkout?: (workoutId: number) => void;
   onDeleteWorkout?: (workoutId: number) => void;
+  onMoveWorkout?: (workoutId: number, newDay: number) => void;
   isStarting?: boolean;
   isDeleting?: boolean;
+  isUpdating?: boolean;
   canDelete?: boolean;
+  canMove?: boolean;
 }
 
 export function WorkoutPreview({ 
@@ -35,9 +42,12 @@ export function WorkoutPreview({
   className, 
   onStartWorkout, 
   onDeleteWorkout, 
+  onMoveWorkout,
   isStarting, 
   isDeleting,
-  canDelete = true 
+  isUpdating,
+  canDelete = true,
+  canMove = true
 }: WorkoutPreviewProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -56,25 +66,52 @@ export function WorkoutPreview({
             </p>
           </div>
           <div className="flex items-center space-x-1">
-            {canDelete && onDeleteWorkout && (
+            {(canDelete || canMove) && (onDeleteWorkout || onMoveWorkout) && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="p-2">
+                  <Button variant="ghost" size="sm" className="p-2" disabled={isDeleting || isUpdating}>
                     <MoreHorizontal className="w-4 h-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  <DropdownMenuItem 
-                    className="text-destructive focus:text-destructive"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowDeleteDialog(true);
-                    }}
-                    disabled={isDeleting}
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Delete Workout
-                  </DropdownMenuItem>
+                  {canMove && onMoveWorkout && (
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger disabled={isUpdating}>
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Move to Day
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        {[1, 2, 3].map((day) => (
+                          <DropdownMenuItem
+                            key={day}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onMoveWorkout(workout.id, day);
+                            }}
+                            disabled={day === workout.day || isUpdating}
+                          >
+                            Day {day}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  )}
+                  
+                  {canMove && canDelete && <DropdownMenuSeparator />}
+                  
+                  {canDelete && onDeleteWorkout && (
+                    <DropdownMenuItem 
+                      className="text-destructive focus:text-destructive"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowDeleteDialog(true);
+                      }}
+                      disabled={isDeleting}
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete Workout
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}

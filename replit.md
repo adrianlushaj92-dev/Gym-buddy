@@ -52,6 +52,8 @@ Preferred communication style: Simple, everyday language.
 8. **Empty Weight Fields**: Weight inputs start completely blank for user customization
 9. **Custom Workout Creation**: Comprehensive workout builder with exercise library and custom options
 10. **Workout Previews**: Expandable dropdowns showing exercise details without starting workouts
+11. **Workout Day Management**: Move any workout to different training days using dropdown menu
+12. **Flexible Day Assignment**: Reassign workouts between Day 1-3 with instant updates
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design
@@ -78,6 +80,7 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/workouts` - Fetch all workout templates
 - `GET /api/workouts/:id` - Fetch specific workout
 - `POST /api/workouts` - Create new custom workout
+- `PUT /api/workouts/:id` - Update workout (for day reassignment)
 - `DELETE /api/workouts/:id` - Delete custom workout (with confirmation)
 - `POST /api/workout-sessions` - Create new workout session
 - `PUT /api/workout-sessions/:id` - Update workout session
