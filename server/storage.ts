@@ -21,48 +21,45 @@ import { eq, desc, inArray, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Workouts
-  getWorkouts(userId: string): Promise<WorkoutWithDays[]>;
-  getWorkout(id: number, userId: string): Promise<WorkoutWithDays | undefined>;
-  createWorkout(workout: InsertWorkout, days: number[], userId: string): Promise<WorkoutWithDays>;
-  updateWorkout(id: number, updates: Partial<InsertWorkout>, userId: string): Promise<WorkoutWithDays | undefined>;
-  deleteWorkout(id: number, userId: string): Promise<boolean>;
+  getWorkouts(): Promise<WorkoutWithDays[]>;
+  getWorkout(id: number): Promise<WorkoutWithDays | undefined>;
+  createWorkout(workout: InsertWorkout, days: number[]): Promise<WorkoutWithDays>;
+  updateWorkout(id: number, updates: Partial<InsertWorkout>): Promise<WorkoutWithDays | undefined>;
+  deleteWorkout(id: number): Promise<boolean>;
   
   // Workout-Day assignments
-  assignWorkoutToDay(workoutId: number, day: number, userId: string): Promise<WorkoutDay>;
-  removeWorkoutFromDay(workoutId: number, day: number, userId: string): Promise<boolean>;
-  getWorkoutsForDay(day: number, userId: string): Promise<WorkoutWithDays[]>;
+  assignWorkoutToDay(workoutId: number, day: number): Promise<WorkoutDay>;
+  removeWorkoutFromDay(workoutId: number, day: number): Promise<boolean>;
+  getWorkoutsForDay(day: number): Promise<WorkoutWithDays[]>;
   
   // Workout sessions
-  getWorkoutSessions(userId: string): Promise<WorkoutSession[]>;
-  getWorkoutSession(id: number, userId: string): Promise<WorkoutSession | undefined>;
-  createWorkoutSession(session: InsertWorkoutSession, userId: string): Promise<WorkoutSession>;
-  updateWorkoutSession(id: number, updates: Partial<InsertWorkoutSession>, userId: string): Promise<WorkoutSession | undefined>;
-  deleteWorkoutSession(id: number, userId: string): Promise<boolean>;
-  getWorkoutSessionsByWorkoutId(workoutId: number, userId: string): Promise<WorkoutSession[]>;
-  getLatestSessionByWorkoutId(workoutId: number, userId: string): Promise<WorkoutSession | undefined>;
+  getWorkoutSessions(): Promise<WorkoutSession[]>;
+  getWorkoutSession(id: number): Promise<WorkoutSession | undefined>;
+  createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession>;
+  updateWorkoutSession(id: number, updates: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined>;
+  deleteWorkoutSession(id: number): Promise<boolean>;
+  getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]>;
+  getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
   
   // User settings
-  getUserSettings(userId: string): Promise<UserSettings>;
-  updateUserSettings(updates: Partial<InsertUserSettings>, userId: string): Promise<UserSettings>;
-  addTrainingDay(userId: string): Promise<UserSettings>;
-  deleteTrainingDay(day: number, userId: string): Promise<UserSettings | null>;
+  getUserSettings(): Promise<UserSettings>;
+  updateUserSettings(updates: Partial<InsertUserSettings>): Promise<UserSettings>;
+  addTrainingDay(): Promise<UserSettings>;
+  deleteTrainingDay(day: number): Promise<UserSettings | null>;
   
   // User profile
-  getUserProfile(userId: string): Promise<UserProfile | undefined>;
-  createUserProfile(profile: InsertUserProfile, userId: string): Promise<UserProfile>;
-  updateUserProfile(updates: Partial<InsertUserProfile>, userId: string): Promise<UserProfile | undefined>;
+  getUserProfile(): Promise<UserProfile | undefined>;
+  createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(updates: Partial<InsertUserProfile>): Promise<UserProfile | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
-  async getWorkouts(userId: string): Promise<WorkoutWithDays[]> {
-    // Get all workouts for this user
-    const allWorkouts = await db.select().from(workouts).where(eq(workouts.userId, userId));
+  async getWorkouts(): Promise<WorkoutWithDays[]> {
+    // Get all workouts
+    const allWorkouts = await db.select().from(workouts);
     
-    // Get all workout-day assignments for this user's workouts
-    const workoutIds = allWorkouts.map(w => w.id);
-    const allAssignments = workoutIds.length > 0 
-      ? await db.select().from(workoutDays).where(inArray(workoutDays.workoutId, workoutIds))
-      : [];
+    // Get all workout-day assignments
+    const allAssignments = await db.select().from(workoutDays);
     
     // Group assignments by workout ID
     const assignmentsByWorkout = allAssignments.reduce((acc, assignment) => {
@@ -80,9 +77,8 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getWorkout(id: number, userId: string): Promise<WorkoutWithDays | undefined> {
-    const [workout] = await db.select().from(workouts)
-      .where(sql`${workouts.id} = ${id} AND ${workouts.userId} = ${userId}`);
+  async getWorkout(id: number): Promise<WorkoutWithDays | undefined> {
+    const [workout] = await db.select().from(workouts).where(eq(workouts.id, id));
     if (!workout) return undefined;
     
     const assignments = await db.select().from(workoutDays).where(eq(workoutDays.workoutId, id));
@@ -93,8 +89,8 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async createWorkout(workout: InsertWorkout, days: number[], userId: string): Promise<WorkoutWithDays> {
-    const [newWorkout] = await db.insert(workouts).values({ ...workout, userId }).returning();
+  async createWorkout(workout: InsertWorkout, days: number[] = []): Promise<WorkoutWithDays> {
+    const [newWorkout] = await db.insert(workouts).values(workout).returning();
     
     // Assign to specified days
     if (days.length > 0) {
@@ -111,10 +107,10 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async updateWorkout(id: number, updates: Partial<InsertWorkout>, userId: string): Promise<WorkoutWithDays | undefined> {
+  async updateWorkout(id: number, updates: Partial<InsertWorkout>): Promise<WorkoutWithDays | undefined> {
     const [updatedWorkout] = await db.update(workouts)
       .set(updates)
-      .where(sql`${workouts.id} = ${id} AND ${workouts.userId} = ${userId}`)
+      .where(eq(workouts.id, id))
       .returning();
     
     if (!updatedWorkout) return undefined;
@@ -127,13 +123,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async deleteWorkout(id: number, userId: string): Promise<boolean> {
-    // Verify the workout belongs to this user first
-    const [workout] = await db.select().from(workouts)
-      .where(sql`${workouts.id} = ${id} AND ${workouts.userId} = ${userId}`);
-    
-    if (!workout) return false;
-    
+  async deleteWorkout(id: number): Promise<boolean> {
     // Delete all day assignments first
     await db.delete(workoutDays).where(eq(workoutDays.workoutId, id));
     
@@ -142,21 +132,9 @@ export class DatabaseStorage implements IStorage {
     return (result.rowCount ?? 0) > 0;
   }
 
-  async assignWorkoutToDay(workoutId: number, day: number, userId: string): Promise<WorkoutDay> {
-    // Verify the workout belongs to this user
-    const [workout] = await db.select().from(workouts)
-      .where(sql`${workouts.id} = ${workoutId} AND ${workouts.userId} = ${userId}`);
-    
-    if (!workout) throw new Error("Workout not found or access denied");
-    
-    // First, remove any existing workout assignment for this day (for this user's workouts only)
-    const userWorkouts = await db.select({ id: workouts.id }).from(workouts).where(eq(workouts.userId, userId));
-    const userWorkoutIds = userWorkouts.map(w => w.id);
-    
-    if (userWorkoutIds.length > 0) {
-      await db.delete(workoutDays)
-        .where(sql`${workoutDays.day} = ${day} AND ${workoutDays.workoutId} IN (${userWorkoutIds.join(',')})`);
-    }
+  async assignWorkoutToDay(workoutId: number, day: number): Promise<WorkoutDay> {
+    // First, remove any existing workout assignment for this day
+    await db.delete(workoutDays).where(eq(workoutDays.day, day));
     
     // Then assign the new workout to this day
     const [assignment] = await db.insert(workoutDays)
@@ -295,13 +273,6 @@ export class DatabaseStorage implements IStorage {
     const newMaxDays = currentSettings.maxDays - 1;
     
     return this.updateUserSettings({ maxDays: newMaxDays });
-  }
-
-  async removeWorkoutFromDay(workoutId: number, day: number): Promise<boolean> {
-    const result = await db.delete(workoutDays)
-      .where(sql`${workoutDays.workoutId} = ${workoutId} AND ${workoutDays.day} = ${day}`);
-    
-    return (result.rowCount ?? 0) > 0;
   }
 
   async getUserProfile(): Promise<UserProfile | undefined> {

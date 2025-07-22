@@ -27,12 +27,14 @@ Preferred communication style: Simple, everyday language.
 - **Data Persistence**: Full database integration with automatic schema migration
 
 ### Database Schema
-- **Workouts Table**: Stores workout templates with exercises (JSON field)
-- **Workout Sessions Table**: Stores individual workout session data with completed exercises and sets
-- **User Settings Table**: Stores user preferences including current week number and max training days
-- **User Profile Table**: Stores user personal information (name, weight, timestamps)
+- **Workouts Table**: Stores workout templates with exercises (JSON field) - shared across all users
+- **Workout Sessions Table**: Stores individual workout session data with completed exercises and sets - shared across all users
+- **User Settings Table**: Stores user preferences including current week number and max training days - shared across all users
+- **User Profile Table**: Stores user personal information (name, weight, timestamps) - shared across all users
 - **Workout Days Table**: Junction table for many-to-many relationship between workouts and training days
 - **Schema Management**: Drizzle Kit for migrations and schema management
+
+**Data Model**: All data is shared between users - workouts created by one user are visible to all users. This allows users to see and use workouts created by others in the community.
 
 ## Key Components
 

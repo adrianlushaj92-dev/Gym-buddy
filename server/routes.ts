@@ -8,8 +8,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all workouts with their assigned days
   app.get("/api/workouts", async (req, res) => {
     try {
-      const userId = req.headers['x-user-id'] as string || 'default';
-      const workouts = await storage.getWorkouts(userId);
+      const workouts = await storage.getWorkouts();
       res.json(workouts);
     } catch (error) {
       console.error('Error fetching workouts:', error);
@@ -20,7 +19,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new workout
   app.post("/api/workouts", async (req, res) => {
     try {
-      const userId = req.headers['x-user-id'] as string || 'default';
       const { day, days, ...workoutData } = req.body;
       const parseResult = insertWorkoutSchema.safeParse(workoutData);
       if (!parseResult.success) {
@@ -30,7 +28,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Handle both single day and multiple days
       const assignedDays = days ? days : (day ? [day] : []);
       
-      const workout = await storage.createWorkout(parseResult.data, assignedDays, userId);
+      const workout = await storage.createWorkout(parseResult.data, assignedDays);
       res.status(201).json(workout);
     } catch (error) {
       console.error('Error creating workout:', error);
@@ -41,9 +39,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delete workout
   app.delete("/api/workouts/:id", async (req, res) => {
     try {
-      const userId = req.headers['x-user-id'] as string || 'default';
       const id = parseInt(req.params.id);
-      const deleted = await storage.deleteWorkout(id, userId);
+      const deleted = await storage.deleteWorkout(id);
       if (!deleted) {
         return res.status(404).json({ message: "Workout not found" });
       }

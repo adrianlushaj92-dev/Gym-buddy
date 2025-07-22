@@ -6,7 +6,6 @@ export const workouts = pgTable("workouts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   exercises: jsonb("exercises").notNull().$type<Exercise[]>(),
-  userId: text("user_id").notNull().default("default"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -23,7 +22,6 @@ export const userSettings = pgTable("user_settings", {
   id: serial("id").primaryKey(),
   currentWeek: integer("current_week").default(1).notNull(),
   maxDays: integer("max_days").default(3).notNull(),
-  userId: text("user_id").notNull().default("default"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -33,7 +31,6 @@ export const userProfile = pgTable("user_profile", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   weight: real("weight").notNull(), // in kg
-  userId: text("user_id").notNull().default("default"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -45,7 +42,6 @@ export const workoutSessions = pgTable("workout_sessions", {
   duration: integer("duration").notNull(), // in seconds
   completed: boolean("completed").default(false).notNull(),
   exercises: jsonb("exercises").notNull().$type<SessionExercise[]>(),
-  userId: text("user_id").notNull().default("default"),
 });
 
 export interface Exercise {
