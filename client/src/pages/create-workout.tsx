@@ -18,7 +18,7 @@ const EXERCISE_DATABASE = [
   { name: "Bench Press", muscleGroup: "Chest" },
   { name: "Incline Bench Press", muscleGroup: "Chest" },
   { name: "Decline Bench Press", muscleGroup: "Chest" },
-  { name: "Dumbbell Press", muscleGroup: "Chest" },
+  { name: "Dumbbell Chest Press", muscleGroup: "Chest" },
   { name: "Incline Dumbbell Press", muscleGroup: "Chest" },
   { name: "Dumbbell Flyes", muscleGroup: "Chest" },
   { name: "Cable Flyes", muscleGroup: "Chest" },
@@ -38,7 +38,7 @@ const EXERCISE_DATABASE = [
   
   // Shoulders
   { name: "Overhead Press", muscleGroup: "Shoulders" },
-  { name: "Dumbbell Press", muscleGroup: "Shoulders" },
+  { name: "Dumbbell Shoulder Press", muscleGroup: "Shoulders" },
   { name: "Lateral Raises", muscleGroup: "Shoulders" },
   { name: "Rear Delt Flyes", muscleGroup: "Shoulders" },
   { name: "Front Raises", muscleGroup: "Shoulders" },
@@ -85,7 +85,7 @@ export default function CreateWorkoutPage() {
   const [selectedSets, setSelectedSets] = useState(3);
 
   // Filter exercises by muscle group
-  const filteredExercises = selectedMuscleGroup 
+  const filteredExercises = selectedMuscleGroup && selectedMuscleGroup !== "all"
     ? EXERCISE_DATABASE.filter(ex => ex.muscleGroup === selectedMuscleGroup)
     : EXERCISE_DATABASE;
 
@@ -115,10 +115,18 @@ export default function CreateWorkoutPage() {
 
   // Add custom exercise
   const addCustomExercise = () => {
-    if (!customExerciseName.trim() || !selectedMuscleGroup) {
+    if (!customExerciseName.trim()) {
       toast({
-        title: "Missing Information",
-        description: "Please enter exercise name and select muscle group"
+        title: "Missing Exercise Name",
+        description: "Please enter an exercise name"
+      });
+      return;
+    }
+
+    if (!selectedMuscleGroup || selectedMuscleGroup === "all") {
+      toast({
+        title: "Select Muscle Group",
+        description: "Please select a specific muscle group for your custom exercise"
       });
       return;
     }
@@ -377,7 +385,7 @@ export default function CreateWorkoutPage() {
                       <SelectValue placeholder="Select muscle group" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Exercises</SelectItem>
+                      <SelectItem value="all">All Exercises</SelectItem>
                       {MUSCLE_GROUPS.map(group => (
                         <SelectItem key={group} value={group}>
                           {group}
@@ -398,7 +406,7 @@ export default function CreateWorkoutPage() {
                     />
                     <Button
                       onClick={addCustomExercise}
-                      disabled={!customExerciseName.trim() || !selectedMuscleGroup}
+                      disabled={!customExerciseName.trim() || !selectedMuscleGroup || selectedMuscleGroup === "all"}
                     >
                       Add
                     </Button>
@@ -409,9 +417,9 @@ export default function CreateWorkoutPage() {
                 <div className="max-h-64 overflow-y-auto">
                   <Label className="mb-2 block">Or Choose from Library</Label>
                   <div className="space-y-1">
-                    {filteredExercises.map(exercise => (
+                    {filteredExercises.map((exercise, index) => (
                       <Button
-                        key={exercise.name}
+                        key={`${exercise.name}-${exercise.muscleGroup}-${index}`}
                         variant="ghost"
                         className="w-full justify-start h-auto p-2"
                         onClick={() => addExercise(exercise.name, exercise.muscleGroup)}
