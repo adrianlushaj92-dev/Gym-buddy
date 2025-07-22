@@ -261,33 +261,43 @@ export default function WorkoutPage() {
     }
   });
 
-  // Move workout to different day mutation
-  const moveWorkoutMutation = useMutation({
+  // Add workout copy to different day
+  const addWorkoutToDayMutation = useMutation({
     mutationFn: async ({ workoutId, newDay }: { workoutId: number, newDay: number }) => {
-      const response = await fetch(`/api/workouts/${workoutId}`, {
-        method: 'PUT',
+      // Get the original workout
+      const originalWorkout = workouts?.find(w => w.id === workoutId);
+      if (!originalWorkout) throw new Error('Workout not found');
+      
+      // Create a copy with new day
+      const workoutCopy = {
+        name: originalWorkout.name,
+        day: newDay,
+        exercises: originalWorkout.exercises
+      };
+      
+      const response = await fetch('/api/workouts', {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ day: newDay })
+        body: JSON.stringify(workoutCopy)
       });
       if (!response.ok) {
-        throw new Error('Failed to move workout');
+        throw new Error('Failed to add workout');
       }
       return response.json();
     },
-    onSuccess: (updatedWorkout) => {
-      // Invalidate workouts query to refresh the list
+    onSuccess: (newWorkout) => {
       queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
       toast({
-        title: "Workout Moved",
-        description: `"${updatedWorkout.name}" moved to Day ${updatedWorkout.day}`
+        title: "Workout Added",
+        description: `"${newWorkout.name}" added to Day ${newWorkout.day}`
       });
     },
     onError: () => {
       toast({
-        title: "Move Failed",
-        description: "Something went wrong while moving the workout."
+        title: "Add Failed",
+        description: "Something went wrong while adding the workout."
       });
     }
   });
@@ -514,10 +524,10 @@ export default function WorkoutPage() {
                     workout={workout}
                     onStartWorkout={startWorkoutFromPreview}
                     onDeleteWorkout={deleteWorkoutMutation.mutate}
-                    onMoveWorkout={(workoutId, newDay) => moveWorkoutMutation.mutate({ workoutId, newDay })}
+                    onMoveWorkout={(workoutId, newDay) => addWorkoutToDayMutation.mutate({ workoutId, newDay })}
                     isStarting={createSessionMutation.isPending}
                     isDeleting={deleteWorkoutMutation.isPending}
-                    isUpdating={moveWorkoutMutation.isPending}
+                    isUpdating={addWorkoutToDayMutation.isPending}
                     canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
                     canMove={true} // All workouts can be moved to different days
                     maxDays={maxDays}

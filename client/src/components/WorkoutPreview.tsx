@@ -80,7 +80,7 @@ export function WorkoutPreview({
                     <DropdownMenuSub>
                       <DropdownMenuSubTrigger disabled={isUpdating}>
                         <Calendar className="w-4 h-4 mr-2" />
-                        Move to Day
+                        Add to Day
                       </DropdownMenuSubTrigger>
                       <DropdownMenuSubContent>
                         {Array.from({ length: maxDays }, (_, i) => i + 1).map((day) => (
@@ -90,9 +90,9 @@ export function WorkoutPreview({
                               e.stopPropagation();
                               onMoveWorkout(workout.id, day);
                             }}
-                            disabled={day === workout.day || isUpdating}
+                            disabled={isUpdating}
                           >
-                            Day {day}
+                            Day {day} {day === workout.day && "(current)"}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuSubContent>
