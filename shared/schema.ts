@@ -26,6 +26,15 @@ export const userSettings = pgTable("user_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// User profile table for storing personal information
+export const userProfile = pgTable("user_profile", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  weight: real("weight").notNull(), // in kg
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const workoutSessions = pgTable("workout_sessions", {
   id: serial("id").primaryKey(),
   workoutId: integer("workout_id").notNull(),
@@ -74,6 +83,12 @@ export const insertWorkoutSessionSchema = createInsertSchema(workoutSessions).om
   date: true,
 });
 
+export const insertUserProfileSchema = createInsertSchema(userProfile).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertUserSettingsSchema = createInsertSchema(userSettings).omit({
   id: true,
   createdAt: true,
@@ -88,6 +103,8 @@ export type Workout = typeof workouts.$inferSelect;
 export type WorkoutDay = typeof workoutDays.$inferSelect;
 export type WorkoutSession = typeof workoutSessions.$inferSelect;
 export type UserSettings = typeof userSettings.$inferSelect;
+export type UserProfile = typeof userProfile.$inferSelect;
+export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 
 // Extended workout type that includes assigned days
 export interface WorkoutWithDays extends Workout {

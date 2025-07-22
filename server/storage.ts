@@ -3,6 +3,7 @@ import {
   workoutDays, 
   workoutSessions, 
   userSettings,
+  userProfile,
   type Workout, 
   type WorkoutWithDays,
   type WorkoutDay,
@@ -11,7 +12,9 @@ import {
   type WorkoutSession, 
   type InsertWorkoutSession,
   type UserSettings,
-  type InsertUserSettings 
+  type InsertUserSettings,
+  type UserProfile,
+  type InsertUserProfile
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, inArray, sql } from "drizzle-orm";
@@ -43,6 +46,11 @@ export interface IStorage {
   updateUserSettings(updates: Partial<InsertUserSettings>): Promise<UserSettings>;
   addTrainingDay(): Promise<UserSettings>;
   deleteTrainingDay(day: number): Promise<UserSettings | null>;
+  
+  // User profile
+  getUserProfile(): Promise<UserProfile | undefined>;
+  createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(updates: Partial<InsertUserProfile>): Promise<UserProfile | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -272,6 +280,29 @@ export class DatabaseStorage implements IStorage {
       .where(sql`${workoutDays.workoutId} = ${workoutId} AND ${workoutDays.day} = ${day}`);
     
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async getUserProfile(): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfile).limit(1);
+    return profile || undefined;
+  }
+
+  async createUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
+    const [newProfile] = await db.insert(userProfile)
+      .values(profile)
+      .returning();
+    return newProfile;
+  }
+
+  async updateUserProfile(updates: Partial<InsertUserProfile>): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfile).limit(1);
+    if (!profile) return undefined;
+
+    const [updatedProfile] = await db.update(userProfile)
+      .set({ ...updates, updatedAt: sql`now()` })
+      .where(eq(userProfile.id, profile.id))
+      .returning();
+    return updatedProfile;
   }
 }
 

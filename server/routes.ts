@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertWorkoutSessionSchema, insertWorkoutSchema, insertUserSettingsSchema } from "@shared/schema";
+import { insertWorkoutSessionSchema, insertWorkoutSchema, insertUserSettingsSchema, insertUserProfileSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -256,6 +256,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error deleting training day:', error);
       res.status(500).json({ message: "Failed to delete training day" });
+    }
+  });
+
+  // Get user profile
+  app.get("/api/profile", async (req, res) => {
+    try {
+      const profile = await storage.getUserProfile();
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      res.status(500).json({ message: "Failed to fetch profile" });
+    }
+  });
+
+  // Create user profile
+  app.post("/api/profile", async (req, res) => {
+    try {
+      const parseResult = insertUserProfileSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ message: "Invalid profile data", errors: parseResult.error.errors });
+      }
+
+      const profile = await storage.createUserProfile(parseResult.data);
+      res.status(201).json(profile);
+    } catch (error) {
+      console.error('Error creating profile:', error);
+      res.status(500).json({ message: "Failed to create profile" });
+    }
+  });
+
+  // Update user profile
+  app.put("/api/profile", async (req, res) => {
+    try {
+      const parseResult = insertUserProfileSchema.partial().safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ message: "Invalid profile data", errors: parseResult.error.errors });
+      }
+
+      const profile = await storage.updateUserProfile(parseResult.data);
+      if (!profile) {
+        return res.status(404).json({ message: "Profile not found" });
+      }
+
+      res.json(profile);
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 
