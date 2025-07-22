@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { insertTransactionSchema, type InsertTransaction, type Transaction, type Category } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Navigation } from "@/components/Navigation";
 
 type FormData = Omit<InsertTransaction, 'amount'> & {
   amount: string | number;
@@ -108,6 +109,7 @@ export function EditTransactionPage() {
   if (transactionLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+        <Navigation showBackButton={true} title="Edit Transaction" />
         <div className="container mx-auto px-4 py-8 max-w-2xl">
           <div className="text-center py-8">Loading transaction...</div>
         </div>
@@ -130,13 +132,9 @@ export function EditTransactionPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Navigation showBackButton={true} title="Edit Transaction" />
       <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="flex items-center mb-8">
-          <Link href="/transactions">
-            <Button variant="outline" size="sm" className="mr-4">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
+        <div className="mb-8">
           <div>
             <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
               Edit Transaction

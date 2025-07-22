@@ -12,6 +12,7 @@ import type { Transaction } from "@shared/schema";
 import { format } from "date-fns";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Navigation } from "@/components/Navigation";
 
 export function TransactionsPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -73,6 +74,7 @@ export function TransactionsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Navigation showBackButton={true} title="Transactions" />
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>

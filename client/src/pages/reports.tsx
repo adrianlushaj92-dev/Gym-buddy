@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Download, FileText, TrendingUp, TrendingDown } from "lucide-react";
 import type { TransactionSummary, CategorySummary, Transaction } from "@shared/schema";
+import { Navigation } from "@/components/Navigation";
 
 export default function ReportsPage() {
   const [selectedYear, setSelectedYear] = useState("2025");
@@ -127,6 +128,7 @@ ${transactions
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Navigation showBackButton={true} title="Reports" />
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>

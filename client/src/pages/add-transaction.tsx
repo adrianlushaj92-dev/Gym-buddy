@@ -16,6 +16,7 @@ import { insertTransactionSchema, type InsertTransaction, type Category } from "
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { Navigation } from "@/components/Navigation";
 
 type FormData = Omit<InsertTransaction, 'amount'> & {
   amount: string | number;
@@ -91,13 +92,9 @@ export function AddTransactionPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Navigation showBackButton={true} title="Add Transaction" />
       <div className="container mx-auto px-4 py-8 max-w-2xl">
-        <div className="flex items-center mb-8">
-          <Link href="/transactions">
-            <Button variant="outline" size="sm" className="mr-4">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
+        <div className="mb-8">
           <div>
             <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
               Add Transaction

@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { TransactionSummary, Transaction } from "@shared/schema";
 import { format } from "date-fns";
+import { Navigation } from "@/components/Navigation";
 
 export function Dashboard() {
   const [selectedYear, setSelectedYear] = useState("2025");
@@ -41,6 +42,7 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Navigation title="Financial Dashboard" />
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>
