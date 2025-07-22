@@ -52,10 +52,6 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
             >
               <div className="text-sm">
                 Day {day}
-                {workoutCount > 0 && (
-                  <span className="ml-1 inline-flex items-center justify-center w-2 h-2 bg-primary rounded-full">
-                  </span>
-                )}
               </div>
               <div className="text-xs text-muted-foreground">{label}</div>
             </button>
