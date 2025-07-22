@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Dumbbell, TrendingUp, History, List } from "lucide-react";
+import { Dumbbell, TrendingUp, History, List, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BottomNavigation() {
@@ -9,7 +9,8 @@ export function BottomNavigation() {
     { href: "/", icon: Dumbbell, label: "Workout" },
     { href: "/all-workouts", icon: List, label: "Workouts" },
     { href: "/progress", icon: TrendingUp, label: "Progress" },
-    { href: "/history", icon: History, label: "History" }
+    { href: "/history", icon: History, label: "History" },
+    { href: "/profile", icon: User, label: "Profile" }
   ];
 
   return (
