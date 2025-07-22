@@ -62,6 +62,7 @@ Preferred communication style: Simple, everyday language.
 14. **User Profile Management**: Personal profile with name and weight tracking
 15. **Training Day Expansion**: Add/remove training days beyond the default 3-day split
 16. **Finish Workout Button**: Prominent button at bottom of active workouts to complete and save sessions
+17. **Auto Day Progression**: Automatically advances to next training day after completing a workout
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design

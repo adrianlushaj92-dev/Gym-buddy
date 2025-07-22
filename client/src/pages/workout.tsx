@@ -195,11 +195,15 @@ export default function WorkoutPage() {
         // Invalidate queries to refresh all data
         queryClient.invalidateQueries({ queryKey: ['/api/workout-sessions'] });
         
+        // Auto-advance to next day
+        const nextDay = activeDay >= maxDays ? 1 : activeDay + 1;
+        setActiveDay(nextDay);
+        
         toast({
           title: isFullyCompleted ? "Workout Complete! 🎉" : "Workout Finished",
           description: isFullyCompleted 
-            ? `Great job! You completed all exercises in ${formatDuration(finalDuration)}`
-            : `Workout saved to history with ${formatDuration(finalDuration)} duration`
+            ? `Great job! Moving to Day ${nextDay} workout`
+            : `Workout saved! Ready for Day ${nextDay}`
         });
       }
     });
