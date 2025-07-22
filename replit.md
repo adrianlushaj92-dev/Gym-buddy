@@ -50,6 +50,8 @@ Preferred communication style: Simple, everyday language.
 6. **Swipe-to-Delete**: Swipe left on in-progress workouts to delete them
 7. **Week Tracking**: Editable week number to track workout progression
 8. **Empty Weight Fields**: Weight inputs start completely blank for user customization
+9. **Custom Workout Creation**: Comprehensive workout builder with exercise library and custom options
+10. **Workout Previews**: Expandable dropdowns showing exercise details without starting workouts
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design

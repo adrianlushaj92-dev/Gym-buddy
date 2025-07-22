@@ -15,6 +15,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new workout
+  app.post("/api/workouts", async (req, res) => {
+    try {
+      const parseResult = insertWorkoutSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ message: "Invalid workout data", errors: parseResult.error.errors });
+      }
+
+      const workout = await storage.createWorkout(parseResult.data);
+      res.status(201).json(workout);
+    } catch (error) {
+      console.error('Error creating workout:', error);
+      res.status(500).json({ message: "Failed to create workout" });
+    }
+  });
+
   // Get specific workout
   app.get("/api/workouts/:id", async (req, res) => {
     try {

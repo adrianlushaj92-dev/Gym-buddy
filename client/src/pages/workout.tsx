@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { WorkoutHeader } from "@/components/WorkoutHeader";
 import { WorkoutTabs } from "@/components/WorkoutTabs";
@@ -22,6 +23,7 @@ import {
 import type { Workout, WorkoutSession, SessionExercise } from "@shared/schema";
 
 export default function WorkoutPage() {
+  const [, setLocation] = useLocation();
   const [activeDay, setActiveDay] = useState(1);
   const [currentSession, setCurrentSession] = useState<WorkoutSession | null>(null);
   const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
@@ -387,7 +389,17 @@ export default function WorkoutPage() {
           {/* Workout Previews for Other Days */}
           {!currentSession && workouts && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-card-foreground">All Workouts</h3>
+                <Button
+                  onClick={() => setLocation("/create-workout")}
+                  size="sm"
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  New Workout
+                </Button>
+              </div>
               {workouts
                 .sort((a, b) => a.day - b.day)
                 .map(workout => (
