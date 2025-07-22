@@ -90,7 +90,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createWorkout(workout: InsertWorkout, days: number[] = []): Promise<WorkoutWithDays> {
-    const [newWorkout] = await db.insert(workouts).values(workout).returning();
+    const [newWorkout] = await db.insert(workouts).values({
+      name: workout.name,
+      exercises: workout.exercises as Exercise[]
+    }).returning();
     
     // Assign to specified days
     if (days.length > 0) {
@@ -108,8 +111,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateWorkout(id: number, updates: Partial<InsertWorkout>): Promise<WorkoutWithDays | undefined> {
+    const updateData: any = {};
+    if (updates.name) updateData.name = updates.name;
+    if (updates.exercises) updateData.exercises = updates.exercises as Exercise[];
+    
     const [updatedWorkout] = await db.update(workouts)
-      .set(updates)
+      .set(updateData)
       .where(eq(workouts.id, id))
       .returning();
     
@@ -175,13 +182,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession> {
-    const [newSession] = await db.insert(workoutSessions).values(session).returning();
+    const [newSession] = await db.insert(workoutSessions).values({
+      workoutId: session.workoutId,
+      duration: session.duration,
+      completed: session.completed,
+      exercises: session.exercises as SessionExercise[]
+    }).returning();
     return newSession;
   }
 
   async updateWorkoutSession(id: number, updates: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined> {
+    const updateData: any = {};
+    if (updates.workoutId) updateData.workoutId = updates.workoutId;
+    if (updates.duration !== undefined) updateData.duration = updates.duration;
+    if (updates.completed !== undefined) updateData.completed = updates.completed;
+    if (updates.exercises) updateData.exercises = updates.exercises as SessionExercise[];
+    
     const [updatedSession] = await db.update(workoutSessions)
-      .set(updates)
+      .set(updateData)
       .where(eq(workoutSessions.id, id))
       .returning();
     
