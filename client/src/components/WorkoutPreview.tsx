@@ -37,14 +37,6 @@ interface WorkoutPreviewProps {
   canDelete?: boolean;
   canMove?: boolean;
   maxDays?: number;
-  onDeleteWorkout?: (workoutId: number) => void;
-  onMoveWorkout?: (workoutId: number, newDay: number) => void;
-  isStarting?: boolean;
-  isDeleting?: boolean;
-  isUpdating?: boolean;
-  canDelete?: boolean;
-  canMove?: boolean;
-  maxDays?: number;
 }
 
 export function WorkoutPreview({ 
@@ -53,6 +45,7 @@ export function WorkoutPreview({
   onStartWorkout, 
   onDeleteWorkout, 
   onMoveWorkout,
+  onRemoveFromDay,
   isStarting, 
   isDeleting,
   isUpdating,
