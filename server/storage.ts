@@ -42,6 +42,7 @@ export interface IStorage {
   getUserSettings(): Promise<UserSettings>;
   updateUserSettings(updates: Partial<InsertUserSettings>): Promise<UserSettings>;
   addTrainingDay(): Promise<UserSettings>;
+  deleteTrainingDay(day: number): Promise<UserSettings | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -233,6 +234,44 @@ export class DatabaseStorage implements IStorage {
     const newMaxDays = currentSettings.maxDays + 1;
     
     return this.updateUserSettings({ maxDays: newMaxDays });
+  }
+
+  async deleteTrainingDay(day: number): Promise<UserSettings | null> {
+    const currentSettings = await this.getUserSettings();
+    
+    // Can't delete if it would leave less than 1 day
+    if (currentSettings.maxDays <= 1) {
+      return null;
+    }
+    
+    // Can't delete a day that doesn't exist
+    if (day > currentSettings.maxDays || day < 1) {
+      return null;
+    }
+    
+    // Remove all workout assignments for this day
+    await db.delete(workoutDays).where(eq(workoutDays.day, day));
+    
+    // Shift all days above this one down by 1
+    const higherDays = await db.select().from(workoutDays).where(sql`${workoutDays.day} > ${day}`);
+    
+    for (const assignment of higherDays) {
+      await db.update(workoutDays)
+        .set({ day: assignment.day - 1 })
+        .where(eq(workoutDays.id, assignment.id));
+    }
+    
+    // Reduce maxDays by 1
+    const newMaxDays = currentSettings.maxDays - 1;
+    
+    return this.updateUserSettings({ maxDays: newMaxDays });
+  }
+
+  async removeWorkoutFromDay(workoutId: number, day: number): Promise<boolean> {
+    const result = await db.delete(workoutDays)
+      .where(sql`${workoutDays.workoutId} = ${workoutId} AND ${workoutDays.day} = ${day}`);
+    
+    return result.changes > 0;
   }
 }
 

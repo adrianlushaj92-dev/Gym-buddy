@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { WorkoutHeader } from "@/components/WorkoutHeader";
@@ -293,6 +293,64 @@ export default function WorkoutPage() {
     }
   });
 
+  // Remove workout from specific day
+  const removeWorkoutFromDayMutation = useMutation({
+    mutationFn: async ({ workoutId, day }: { workoutId: number, day: number }) => {
+      const response = await fetch(`/api/workouts/${workoutId}/day/${day}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to remove workout from day');
+      }
+      return response.json();
+    },
+    onSuccess: (_, { workoutId, day }) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      const workout = workouts?.find(w => w.id === workoutId);
+      toast({
+        title: "Workout Removed",
+        description: `"${workout?.name}" removed from Day ${day}`
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Remove Failed",
+        description: "Something went wrong while removing the workout."
+      });
+    }
+  });
+
+  // Delete training day
+  const deleteTrainingDayMutation = useMutation({
+    mutationFn: async (day: number) => {
+      const response = await fetch(`/api/training-day/${day}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete training day');
+      }
+      return response.json();
+    },
+    onSuccess: (settings, day) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-settings'] });
+      // Switch to Day 1 if we deleted the current active day
+      if (activeDay >= settings.maxDays + 1) {
+        setActiveDay(1);
+      }
+      toast({
+        title: "Training Day Deleted",
+        description: `Day ${day} has been removed`
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Cannot delete the last remaining training day."
+      });
+    }
+  });
+
   // Add training day mutation
   const addDayMutation = useMutation({
     mutationFn: async () => {
@@ -497,6 +555,18 @@ export default function WorkoutPage() {
                     <Plus className="w-4 h-4 mr-1" />
                     Add Day {maxDays + 1}
                   </Button>
+                  {maxDays > 1 && (
+                    <Button
+                      onClick={() => deleteTrainingDayMutation.mutate(maxDays)}
+                      size="sm"
+                      variant="outline"
+                      disabled={deleteTrainingDayMutation.isPending}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" />
+                      Delete Day {maxDays}
+                    </Button>
+                  )}
                   <Button
                     onClick={() => setLocation("/create-workout")}
                     size="sm"
@@ -522,6 +592,7 @@ export default function WorkoutPage() {
                     canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
                     canMove={true} // All workouts can be moved to different days
                     maxDays={maxDays}
+                    onRemoveFromDay={(workoutId, day) => removeWorkoutFromDayMutation.mutate({ workoutId, day })}
                   />
                 ))}
             </div>

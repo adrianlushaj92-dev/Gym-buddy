@@ -224,6 +224,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Remove workout from day
+  app.delete("/api/workouts/:id/day/:day", async (req, res) => {
+    try {
+      const workoutId = parseInt(req.params.id);
+      const day = parseInt(req.params.day);
+      
+      const removed = await storage.removeWorkoutFromDay(workoutId, day);
+      if (!removed) {
+        return res.status(404).json({ message: "Workout assignment not found" });
+      }
+      
+      res.json({ message: "Workout removed from day successfully" });
+    } catch (error) {
+      console.error('Error removing workout from day:', error);
+      res.status(500).json({ message: "Failed to remove workout from day" });
+    }
+  });
+
+  // Delete training day (removes all workouts from that day and reduces maxDays)
+  app.delete("/api/training-day/:day", async (req, res) => {
+    try {
+      const day = parseInt(req.params.day);
+      
+      const result = await storage.deleteTrainingDay(day);
+      if (!result) {
+        return res.status(404).json({ message: "Training day not found or cannot be deleted" });
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Error deleting training day:', error);
+      res.status(500).json({ message: "Failed to delete training day" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -29,6 +29,15 @@ interface WorkoutPreviewProps {
   className?: string;
   onStartWorkout?: (workoutId: number) => void;
   onDeleteWorkout?: (workoutId: number) => void;
+  onMoveWorkout?: (workoutId: number, day: number) => void;
+  onRemoveFromDay?: (workoutId: number, day: number) => void;
+  isStarting?: boolean;
+  isDeleting?: boolean;
+  isUpdating?: boolean;
+  canDelete?: boolean;
+  canMove?: boolean;
+  maxDays?: number;
+  onDeleteWorkout?: (workoutId: number) => void;
   onMoveWorkout?: (workoutId: number, newDay: number) => void;
   isStarting?: boolean;
   isDeleting?: boolean;
@@ -70,6 +79,24 @@ export function WorkoutPreview({
                 : ' Unassigned'
               }
             </p>
+            {workout.assignedDays.length > 0 && (
+              <div className="flex gap-1 mt-1">
+                {workout.assignedDays.map(day => (
+                  <div key={day} className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-muted rounded-full font-medium">
+                    Day {day}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveFromDay?.(workout.id, day);
+                      }}
+                      className="ml-1 w-3 h-3 text-muted-foreground hover:text-destructive transition-colors"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex items-center space-x-1">
             {(canDelete || canMove) && (onDeleteWorkout || onMoveWorkout) && (
