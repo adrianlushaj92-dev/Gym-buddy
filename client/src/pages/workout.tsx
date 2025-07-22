@@ -602,6 +602,22 @@ export default function WorkoutPage() {
               onSetUpdate={(setIndex, field, value) => handleSetUpdate(exercise.id, setIndex, field, value)}
             />
           ))}
+
+          {/* Finish Workout Button - only show during active session */}
+          {currentSession && sessionExercises.length > 0 && (
+            <div className="mt-8 pb-8">
+              <Button
+                onClick={handleFinishWorkout}
+                className="w-full bg-success hover:bg-success/90 text-white font-semibold py-4 text-lg"
+                size="lg"
+              >
+                Finish Workout
+              </Button>
+              <p className="text-center text-sm text-muted-foreground mt-2">
+                Complete your workout and save to history
+              </p>
+            </div>
+          )}
         </div>
       </main>
 

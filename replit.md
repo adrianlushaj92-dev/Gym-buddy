@@ -54,12 +54,14 @@ Preferred communication style: Simple, everyday language.
 6. **Swipe-to-Delete**: Swipe left on in-progress workouts to delete them
 7. **Week Tracking**: Editable week number to track workout progression
 8. **Empty Weight Fields**: Weight inputs start completely blank for user customization
-9. **Custom Workout Creation**: Comprehensive workout builder with exercise library and custom options
-10. **Workout Previews**: Expandable dropdowns showing exercise details without starting workouts
-11. **Workout Day Management**: Move any workout to different training days using dropdown menu
-12. **Flexible Day Assignment**: Reassign workouts between training days with instant updates
-13. **User Profile Management**: Personal profile with name and weight tracking
-14. **Training Day Expansion**: Add/remove training days beyond the default 3-day split
+9. **Decimal Weight Support**: All weight inputs support decimal values (e.g., 22.5kg, 45.75kg)
+10. **Custom Workout Creation**: Comprehensive workout builder with exercise library and custom options
+11. **Workout Previews**: Expandable dropdowns showing exercise details without starting workouts
+12. **Workout Day Management**: Move any workout to different training days using dropdown menu
+13. **Flexible Day Assignment**: Reassign workouts between training days with instant updates
+14. **User Profile Management**: Personal profile with name and weight tracking
+15. **Training Day Expansion**: Add/remove training days beyond the default 3-day split
+16. **Finish Workout Button**: Prominent button at bottom of active workouts to complete and save sessions
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design
