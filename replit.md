@@ -1,8 +1,8 @@
-# Fitness Tracker Application
+# Gym Buddy - Workout Tracker
 
 ## Overview
 
-This is a modern fitness tracking web application built with React and Express. The app allows users to track workout sessions across a 3-day workout split (Push + Quads, Pull + Hamstrings, Shoulders + Arms), record exercise sets with weights and reps, and monitor their fitness progress over time.
+This is a modern fitness tracking web application built with React and Express. Gym Buddy allows users to track workout sessions across customizable training days, record exercise sets with weights and reps, manage user profiles, and monitor their fitness progress over time. The app features a comprehensive workout creation system with extensive exercise selection and flexible day management.
 
 ## User Preferences
 
@@ -29,7 +29,9 @@ Preferred communication style: Simple, everyday language.
 ### Database Schema
 - **Workouts Table**: Stores workout templates with exercises (JSON field)
 - **Workout Sessions Table**: Stores individual workout session data with completed exercises and sets
-- **User Settings Table**: Stores user preferences including current week number
+- **User Settings Table**: Stores user preferences including current week number and max training days
+- **User Profile Table**: Stores user personal information (name, weight, timestamps)
+- **Workout Days Table**: Junction table for many-to-many relationship between workouts and training days
 - **Schema Management**: Drizzle Kit for migrations and schema management
 
 ## Key Components
@@ -53,7 +55,9 @@ Preferred communication style: Simple, everyday language.
 9. **Custom Workout Creation**: Comprehensive workout builder with exercise library and custom options
 10. **Workout Previews**: Expandable dropdowns showing exercise details without starting workouts
 11. **Workout Day Management**: Move any workout to different training days using dropdown menu
-12. **Flexible Day Assignment**: Reassign workouts between Day 1-3 with instant updates
+12. **Flexible Day Assignment**: Reassign workouts between training days with instant updates
+13. **User Profile Management**: Personal profile with name and weight tracking
+14. **Training Day Expansion**: Add/remove training days beyond the default 3-day split
 
 ### UI Components
 - **Bottom Navigation**: Tab-based navigation for mobile-first design
@@ -87,6 +91,11 @@ Preferred communication style: Simple, everyday language.
 - `DELETE /api/workout-sessions/:id` - Delete workout session
 - `GET /api/user-settings` - Fetch user settings including current week
 - `PUT /api/user-settings` - Update user settings
+- `POST /api/add-training-day` - Add new training day
+- `DELETE /api/training-day/:day` - Delete training day and shift remaining days
+- `GET /api/profile` - Fetch user profile data
+- `POST /api/profile` - Create new user profile
+- `PUT /api/profile` - Update existing user profile
 
 ## External Dependencies
 
