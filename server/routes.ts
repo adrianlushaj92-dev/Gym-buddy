@@ -5,12 +5,13 @@ import { insertWorkoutSessionSchema, insertWorkoutSchema, insertUserSettingsSche
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get all workouts
+  // Get all workouts with their assigned days
   app.get("/api/workouts", async (req, res) => {
     try {
       const workouts = await storage.getWorkouts();
       res.json(workouts);
     } catch (error) {
+      console.error('Error fetching workouts:', error);
       res.status(500).json({ message: "Failed to fetch workouts" });
     }
   });
@@ -18,12 +19,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new workout
   app.post("/api/workouts", async (req, res) => {
     try {
-      const parseResult = insertWorkoutSchema.safeParse(req.body);
+      const { day, days, ...workoutData } = req.body;
+      const parseResult = insertWorkoutSchema.safeParse(workoutData);
       if (!parseResult.success) {
         return res.status(400).json({ message: "Invalid workout data", errors: parseResult.error.errors });
       }
 
-      const workout = await storage.createWorkout(parseResult.data);
+      // Handle both single day and multiple days
+      const assignedDays = days ? days : (day ? [day] : []);
+      
+      const workout = await storage.createWorkout(parseResult.data, assignedDays);
       res.status(201).json(workout);
     } catch (error) {
       console.error('Error creating workout:', error);
@@ -186,6 +191,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error adding training day:', error);
       res.status(500).json({ message: "Failed to add training day" });
+    }
+  });
+
+  // Assign workout to day
+  app.post("/api/workouts/:id/assign-day", async (req, res) => {
+    try {
+      const workoutId = parseInt(req.params.id);
+      const { day } = req.body;
+      
+      if (!day || typeof day !== 'number') {
+        return res.status(400).json({ message: "Day is required and must be a number" });
+      }
+      
+      const assignment = await storage.assignWorkoutToDay(workoutId, day);
+      res.status(201).json(assignment);
+    } catch (error) {
+      console.error('Error assigning workout to day:', error);
+      res.status(500).json({ message: "Failed to assign workout to day" });
+    }
+  });
+
+  // Get workouts for specific day
+  app.get("/api/workouts/day/:day", async (req, res) => {
+    try {
+      const day = parseInt(req.params.day);
+      const workouts = await storage.getWorkoutsForDay(day);
+      res.json(workouts);
+    } catch (error) {
+      console.error('Error fetching workouts for day:', error);
+      res.status(500).json({ message: "Failed to fetch workouts for day" });
     }
   });
 

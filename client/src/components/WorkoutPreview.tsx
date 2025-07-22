@@ -22,10 +22,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { Workout } from "@shared/schema";
+import type { WorkoutWithDays } from "@shared/schema";
 
 interface WorkoutPreviewProps {
-  workout: Workout;
+  workout: WorkoutWithDays;
   className?: string;
   onStartWorkout?: (workoutId: number) => void;
   onDeleteWorkout?: (workoutId: number) => void;
@@ -64,7 +64,11 @@ export function WorkoutPreview({
           <div>
             <h3 className="font-semibold text-card-foreground">{workout.name}</h3>
             <p className="text-sm text-muted-foreground">
-              {workout.exercises.length} exercises • Day {workout.day}
+              {workout.exercises.length} exercises • 
+              {workout.assignedDays.length > 0 
+                ? ` Days: ${workout.assignedDays.join(', ')}`
+                : ' Unassigned'
+              }
             </p>
           </div>
           <div className="flex items-center space-x-1">
@@ -92,7 +96,7 @@ export function WorkoutPreview({
                             }}
                             disabled={isUpdating}
                           >
-                            Day {day} {day === workout.day && "(current)"}
+                            Day {day} {workout.assignedDays.includes(day) && "(assigned)"}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuSubContent>

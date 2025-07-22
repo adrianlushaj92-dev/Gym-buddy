@@ -1,229 +1,159 @@
-import { workouts, workoutSessions, userSettings, type Workout, type WorkoutSession, type UserSettings, type InsertWorkout, type InsertWorkoutSession, type InsertUserSettings, type Exercise, type SessionExercise } from "@shared/schema";
+import { 
+  workouts, 
+  workoutDays, 
+  workoutSessions, 
+  userSettings,
+  type Workout, 
+  type WorkoutWithDays,
+  type WorkoutDay,
+  type InsertWorkout, 
+  type InsertWorkoutDay,
+  type WorkoutSession, 
+  type InsertWorkoutSession,
+  type UserSettings,
+  type InsertUserSettings 
+} from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray, sql } from "drizzle-orm";
 
 export interface IStorage {
-  getWorkouts(): Promise<Workout[]>;
-  getWorkout(id: number): Promise<Workout | undefined>;
-  createWorkout(workout: InsertWorkout): Promise<Workout>;
-  updateWorkout(id: number, workout: Partial<InsertWorkout>): Promise<Workout | undefined>;
+  // Workouts
+  getWorkouts(): Promise<WorkoutWithDays[]>;
+  getWorkout(id: number): Promise<WorkoutWithDays | undefined>;
+  createWorkout(workout: InsertWorkout, days: number[]): Promise<WorkoutWithDays>;
+  updateWorkout(id: number, updates: Partial<InsertWorkout>): Promise<WorkoutWithDays | undefined>;
   deleteWorkout(id: number): Promise<boolean>;
   
+  // Workout-Day assignments
+  assignWorkoutToDay(workoutId: number, day: number): Promise<WorkoutDay>;
+  removeWorkoutFromDay(workoutId: number, day: number): Promise<boolean>;
+  getWorkoutsForDay(day: number): Promise<WorkoutWithDays[]>;
+  
+  // Workout sessions
   getWorkoutSessions(): Promise<WorkoutSession[]>;
   getWorkoutSession(id: number): Promise<WorkoutSession | undefined>;
-  getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]>;
   createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession>;
-  updateWorkoutSession(id: number, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined>;
+  updateWorkoutSession(id: number, updates: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined>;
   deleteWorkoutSession(id: number): Promise<boolean>;
-  
-  getUserSettings(): Promise<UserSettings>;
-  updateUserSettings(settings: Partial<InsertUserSettings>): Promise<UserSettings>;
-  addTrainingDay(): Promise<UserSettings>;
-  
+  getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]>;
   getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined>;
+  
+  // User settings
+  getUserSettings(): Promise<UserSettings>;
+  updateUserSettings(updates: Partial<InsertUserSettings>): Promise<UserSettings>;
+  addTrainingDay(): Promise<UserSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
-  constructor() {
-    // Initialize with default 3-day split on first run
-    this.initializeDefaultWorkouts();
+  async getWorkouts(): Promise<WorkoutWithDays[]> {
+    // Get all workouts
+    const allWorkouts = await db.select().from(workouts);
+    
+    // Get all workout-day assignments
+    const allAssignments = await db.select().from(workoutDays);
+    
+    // Group assignments by workout ID
+    const assignmentsByWorkout = allAssignments.reduce((acc, assignment) => {
+      if (!acc[assignment.workoutId]) {
+        acc[assignment.workoutId] = [];
+      }
+      acc[assignment.workoutId].push(assignment.day);
+      return acc;
+    }, {} as Record<number, number[]>);
+    
+    // Combine workouts with their assigned days
+    return allWorkouts.map(workout => ({
+      ...workout,
+      assignedDays: assignmentsByWorkout[workout.id] || []
+    }));
   }
 
-  private async initializeDefaultWorkouts() {
-    try {
-      // Check if workouts already exist
-      const existingWorkouts = await db.select().from(workouts);
-      if (existingWorkouts.length > 0) return;
-
-      // Create default workouts
-      const defaultWorkouts = [
-        {
-          name: "Push + Quads",
-          day: 1,
-          exercises: [
-            {
-              id: "squat",
-              name: "Squat",
-              muscleGroup: "Quadriceps, Glutes",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "bench-press",
-              name: "Bench Press",
-              muscleGroup: "Chest, Triceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "bent-over-row",
-              name: "Bent-Over Row",
-              muscleGroup: "Back, Biceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "triceps-pushdown",
-              name: "Triceps Push-down",
-              muscleGroup: "Triceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            },
-            {
-              id: "bicep-curl",
-              name: "Bicep Curl",
-              muscleGroup: "Biceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            }
-          ]
-        },
-        {
-          name: "Pull + Hamstrings",
-          day: 2,
-          exercises: [
-            {
-              id: "romanian-deadlift",
-              name: "Romanian Deadlift",
-              muscleGroup: "Hamstrings, Glutes",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 8]
-            },
-            {
-              id: "lat-pulldown",
-              name: "Lat Pulldown",
-              muscleGroup: "Lats, Biceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "overhead-press",
-              name: "Overhead Press",
-              muscleGroup: "Shoulders, Triceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "chest-fly",
-              name: "Chest Fly",
-              muscleGroup: "Chest",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            },
-            {
-              id: "hammer-curl",
-              name: "Hammer Curl",
-              muscleGroup: "Biceps, Forearms",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            }
-          ]
-        },
-        {
-          name: "Shoulders + Arms",
-          day: 3,
-          exercises: [
-            {
-              id: "dumbbell-lunge",
-              name: "Dumbbell Lunge",
-              muscleGroup: "Quadriceps, Glutes",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [10, 8, 8]
-            },
-            {
-              id: "incline-smith-machine-press",
-              name: "Incline Smith Machine Press",
-              muscleGroup: "Upper Chest, Shoulders",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 8]
-            },
-            {
-              id: "seated-cable-row",
-              name: "Seated Cable Row",
-              muscleGroup: "Mid Back, Rear Delts",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            },
-            {
-              id: "lateral-raise",
-              name: "Lateral Raise",
-              muscleGroup: "Side Delts",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [15, 12, 12]
-            },
-            {
-              id: "dips-or-skullcrushers",
-              name: "Dips (or Skullcrushers)",
-              muscleGroup: "Triceps, Chest",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            },
-            {
-              id: "ez-bar-curl",
-              name: "EZ-Bar Curl",
-              muscleGroup: "Biceps",
-              targetSets: 3,
-              lastWeight: 0,
-              lastReps: [12, 10, 10]
-            }
-          ]
-        }
-      ];
-
-      await db.insert(workouts).values(defaultWorkouts as InsertWorkout[]);
-    } catch (error) {
-      console.error("Error initializing default workouts:", error);
-    }
-  }
-
-  async getWorkouts(): Promise<Workout[]> {
-    return await db.select().from(workouts);
-  }
-
-  async getWorkout(id: number): Promise<Workout | undefined> {
+  async getWorkout(id: number): Promise<WorkoutWithDays | undefined> {
     const [workout] = await db.select().from(workouts).where(eq(workouts.id, id));
-    return workout || undefined;
+    if (!workout) return undefined;
+    
+    const assignments = await db.select().from(workoutDays).where(eq(workoutDays.workoutId, id));
+    
+    return {
+      ...workout,
+      assignedDays: assignments.map(a => a.day)
+    };
   }
 
-  async createWorkout(workout: InsertWorkout): Promise<Workout> {
-    const [newWorkout] = await db
-      .insert(workouts)
-      .values(workout)
-      .returning();
-    return newWorkout;
+  async createWorkout(workout: InsertWorkout, days: number[] = []): Promise<WorkoutWithDays> {
+    const [newWorkout] = await db.insert(workouts).values(workout).returning();
+    
+    // Assign to specified days
+    if (days.length > 0) {
+      const assignments = days.map(day => ({
+        workoutId: newWorkout.id,
+        day
+      }));
+      await db.insert(workoutDays).values(assignments);
+    }
+    
+    return {
+      ...newWorkout,
+      assignedDays: days
+    };
   }
 
-  async updateWorkout(id: number, workout: Partial<InsertWorkout>): Promise<Workout | undefined> {
-    const [updatedWorkout] = await db
-      .update(workouts)
-      .set(workout)
+  async updateWorkout(id: number, updates: Partial<InsertWorkout>): Promise<WorkoutWithDays | undefined> {
+    const [updatedWorkout] = await db.update(workouts)
+      .set(updates)
       .where(eq(workouts.id, id))
       .returning();
-    return updatedWorkout || undefined;
+    
+    if (!updatedWorkout) return undefined;
+    
+    const assignments = await db.select().from(workoutDays).where(eq(workoutDays.workoutId, id));
+    
+    return {
+      ...updatedWorkout,
+      assignedDays: assignments.map(a => a.day)
+    };
   }
 
   async deleteWorkout(id: number): Promise<boolean> {
+    // Delete all day assignments first
+    await db.delete(workoutDays).where(eq(workoutDays.workoutId, id));
+    
+    // Delete the workout
     const result = await db.delete(workouts).where(eq(workouts.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async assignWorkoutToDay(workoutId: number, day: number): Promise<WorkoutDay> {
+    const [assignment] = await db.insert(workoutDays)
+      .values({ workoutId, day })
+      .returning();
+    
+    return assignment;
+  }
+
+  async removeWorkoutFromDay(workoutId: number, day: number): Promise<boolean> {
+    const result = await db.delete(workoutDays)
+      .where(sql`${workoutDays.workoutId} = ${workoutId} AND ${workoutDays.day} = ${day}`);
+    
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getWorkoutsForDay(day: number): Promise<WorkoutWithDays[]> {
+    const assignments = await db.select().from(workoutDays).where(eq(workoutDays.day, day));
+    
+    if (assignments.length === 0) return [];
+    
+    const workoutIds = assignments.map(a => a.workoutId);
+    const dayWorkouts = await db.select().from(workouts).where(inArray(workouts.id, workoutIds));
+    
+    return dayWorkouts.map(workout => ({
+      ...workout,
+      assignedDays: [day] // We know they're assigned to this day
+    }));
   }
 
   async getWorkoutSessions(): Promise<WorkoutSession[]> {
-    return await db.select().from(workoutSessions).orderBy(desc(workoutSessions.date));
+    return db.select().from(workoutSessions).orderBy(desc(workoutSessions.date));
   }
 
   async getWorkoutSession(id: number): Promise<WorkoutSession | undefined> {
@@ -231,34 +161,38 @@ export class DatabaseStorage implements IStorage {
     return session || undefined;
   }
 
-  async getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]> {
-    return await db
-      .select()
-      .from(workoutSessions)
-      .where(eq(workoutSessions.workoutId, workoutId))
-      .orderBy(desc(workoutSessions.date));
-  }
-
   async createWorkoutSession(session: InsertWorkoutSession): Promise<WorkoutSession> {
-    const [newSession] = await db
-      .insert(workoutSessions)
-      .values(session)
-      .returning();
+    const [newSession] = await db.insert(workoutSessions).values(session).returning();
     return newSession;
   }
 
-  async updateWorkoutSession(id: number, session: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined> {
-    const [updatedSession] = await db
-      .update(workoutSessions)
-      .set(session)
+  async updateWorkoutSession(id: number, updates: Partial<InsertWorkoutSession>): Promise<WorkoutSession | undefined> {
+    const [updatedSession] = await db.update(workoutSessions)
+      .set(updates)
       .where(eq(workoutSessions.id, id))
       .returning();
+    
     return updatedSession || undefined;
   }
 
   async deleteWorkoutSession(id: number): Promise<boolean> {
     const result = await db.delete(workoutSessions).where(eq(workoutSessions.id, id));
-    return result.length > 0;
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getWorkoutSessionsByWorkoutId(workoutId: number): Promise<WorkoutSession[]> {
+    return db.select().from(workoutSessions)
+      .where(eq(workoutSessions.workoutId, workoutId))
+      .orderBy(desc(workoutSessions.date));
+  }
+
+  async getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined> {
+    const [session] = await db.select()
+      .from(workoutSessions)
+      .where(eq(workoutSessions.workoutId, workoutId))
+      .orderBy(desc(workoutSessions.date))
+      .limit(1);
+    return session || undefined;
   }
 
   async getUserSettings(): Promise<UserSettings> {
@@ -277,28 +211,17 @@ export class DatabaseStorage implements IStorage {
     return settings;
   }
 
-  async updateUserSettings(settingsData: Partial<InsertUserSettings>): Promise<UserSettings> {
-    // Get existing settings or create default
-    const existingSettings = await this.getUserSettings();
+  async updateUserSettings(updates: Partial<InsertUserSettings>): Promise<UserSettings> {
+    // Get existing settings first
+    const currentSettings = await this.getUserSettings();
     
-    // Update the existing settings
     const [updatedSettings] = await db
       .update(userSettings)
-      .set({ ...settingsData, updatedAt: new Date() })
-      .where(eq(userSettings.id, existingSettings.id))
+      .set(updates)
+      .where(eq(userSettings.id, currentSettings.id))
       .returning();
     
     return updatedSettings;
-  }
-
-  async getLatestSessionByWorkoutId(workoutId: number): Promise<WorkoutSession | undefined> {
-    const [session] = await db
-      .select()
-      .from(workoutSessions)
-      .where(eq(workoutSessions.workoutId, workoutId))
-      .orderBy(desc(workoutSessions.date))
-      .limit(1);
-    return session || undefined;
   }
 
   async addTrainingDay(): Promise<UserSettings> {

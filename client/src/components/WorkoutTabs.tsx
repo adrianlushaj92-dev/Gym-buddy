@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 interface WorkoutTabsProps {
   activeDay: number;
   onDaySelect: (day: number) => void;
-  workouts: Array<{ id: number; name: string; day: number }>;
+  workouts: Array<{ id: number; name: string; assignedDays: number[] }>;
   maxDays?: number;
 }
 
@@ -17,7 +17,7 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
   // Generate tabs for all available days
   const workoutLabels = Array.from({ length: maxDays }, (_, i) => {
     const day = i + 1;
-    const workoutsForDay = workouts?.filter(w => w.day === day) || [];
+    const workoutsForDay = workouts?.filter(w => w.assignedDays.includes(day)) || [];
     const defaultLabel = defaultLabels[day as keyof typeof defaultLabels];
     
     // If there are workouts for this day, show the first one's name

@@ -5,8 +5,15 @@ import { z } from "zod";
 export const workouts = pgTable("workouts", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  day: integer("day").notNull(), // Training day number (1, 2, 3, 4, etc.)
   exercises: jsonb("exercises").notNull().$type<Exercise[]>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Junction table for workout-day assignments
+export const workoutDays = pgTable("workout_days", {
+  id: serial("id").primaryKey(),
+  workoutId: integer("workout_id").notNull(),
+  day: integer("day").notNull(), // Training day number (1, 2, 3, 4, etc.)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -57,6 +64,11 @@ export const insertWorkoutSchema = createInsertSchema(workouts).omit({
   createdAt: true,
 });
 
+export const insertWorkoutDaySchema = createInsertSchema(workoutDays).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertWorkoutSessionSchema = createInsertSchema(workoutSessions).omit({
   id: true,
   date: true,
@@ -69,8 +81,15 @@ export const insertUserSettingsSchema = createInsertSchema(userSettings).omit({
 });
 
 export type InsertWorkout = z.infer<typeof insertWorkoutSchema>;
+export type InsertWorkoutDay = z.infer<typeof insertWorkoutDaySchema>;
 export type InsertWorkoutSession = z.infer<typeof insertWorkoutSessionSchema>;
 export type InsertUserSettings = z.infer<typeof insertUserSettingsSchema>;
 export type Workout = typeof workouts.$inferSelect;
+export type WorkoutDay = typeof workoutDays.$inferSelect;
 export type WorkoutSession = typeof workoutSessions.$inferSelect;
 export type UserSettings = typeof userSettings.$inferSelect;
+
+// Extended workout type that includes assigned days
+export interface WorkoutWithDays extends Workout {
+  assignedDays: number[];
+}

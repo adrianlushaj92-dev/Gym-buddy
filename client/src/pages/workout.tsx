@@ -20,7 +20,7 @@ import {
   calculateTotalVolume,
   formatDuration
 } from "@/lib/workoutData";
-import type { Workout, WorkoutSession, SessionExercise } from "@shared/schema";
+import type { WorkoutWithDays, WorkoutSession, SessionExercise } from "@shared/schema";
 
 export default function WorkoutPage() {
   const [, setLocation] = useLocation();
@@ -32,12 +32,13 @@ export default function WorkoutPage() {
   const { toast } = useToast();
 
   // Fetch workouts
-  const { data: workouts } = useQuery<Workout[]>({
+  const { data: workouts } = useQuery<WorkoutWithDays[]>({
     queryKey: ['/api/workouts']
   });
 
-  // Get current workout
-  const currentWorkout = workouts?.find(w => w.day === activeDay);
+  // Get workouts for current day
+  const currentDayWorkouts = workouts?.filter(w => w.assignedDays.includes(activeDay)) || [];
+  const currentWorkout = currentDayWorkouts[0]; // Use first workout for the day
 
   // Fetch user settings
   const { data: userSettings, isLoading: isSettingsLoading } = useQuery({
@@ -261,43 +262,33 @@ export default function WorkoutPage() {
     }
   });
 
-  // Add workout copy to different day
-  const addWorkoutToDayMutation = useMutation({
+  // Assign workout to additional day
+  const assignWorkoutToDayMutation = useMutation({
     mutationFn: async ({ workoutId, newDay }: { workoutId: number, newDay: number }) => {
-      // Get the original workout
-      const originalWorkout = workouts?.find(w => w.id === workoutId);
-      if (!originalWorkout) throw new Error('Workout not found');
-      
-      // Create a copy with new day
-      const workoutCopy = {
-        name: originalWorkout.name,
-        day: newDay,
-        exercises: originalWorkout.exercises
-      };
-      
-      const response = await fetch('/api/workouts', {
+      const response = await fetch(`/api/workouts/${workoutId}/assign-day`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(workoutCopy)
+        body: JSON.stringify({ day: newDay })
       });
       if (!response.ok) {
-        throw new Error('Failed to add workout');
+        throw new Error('Failed to assign workout to day');
       }
       return response.json();
     },
-    onSuccess: (newWorkout) => {
+    onSuccess: (assignment) => {
       queryClient.invalidateQueries({ queryKey: ['/api/workouts'] });
+      const workout = workouts?.find(w => w.id === assignment.workoutId);
       toast({
-        title: "Workout Added",
-        description: `"${newWorkout.name}" added to Day ${newWorkout.day}`
+        title: "Workout Assigned",
+        description: `"${workout?.name}" is now available on Day ${assignment.day}`
       });
     },
     onError: () => {
       toast({
-        title: "Add Failed",
-        description: "Something went wrong while adding the workout."
+        title: "Assignment Failed",
+        description: "Something went wrong while assigning the workout."
       });
     }
   });
@@ -517,17 +508,17 @@ export default function WorkoutPage() {
                 </div>
               </div>
               {workouts
-                .sort((a, b) => a.day - b.day)
+                .sort((a, b) => a.id - b.id)
                 .map(workout => (
                   <WorkoutPreview 
                     key={workout.id} 
                     workout={workout}
                     onStartWorkout={startWorkoutFromPreview}
                     onDeleteWorkout={deleteWorkoutMutation.mutate}
-                    onMoveWorkout={(workoutId, newDay) => addWorkoutToDayMutation.mutate({ workoutId, newDay })}
+                    onMoveWorkout={(workoutId, newDay) => assignWorkoutToDayMutation.mutate({ workoutId, newDay })}
                     isStarting={createSessionMutation.isPending}
                     isDeleting={deleteWorkoutMutation.isPending}
-                    isUpdating={addWorkoutToDayMutation.isPending}
+                    isUpdating={assignWorkoutToDayMutation.isPending}
                     canDelete={workout.id > 4} // Only allow deleting custom workouts (default workouts have id 1-4)
                     canMove={true} // All workouts can be moved to different days
                     maxDays={maxDays}
