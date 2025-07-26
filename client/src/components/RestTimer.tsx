@@ -27,9 +27,13 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   useEffect(() => {
     if (!isOpen || !isRunning) return;
 
+    console.log('Starting timer with timeLeft:', timeLeft, 'isRunning:', isRunning);
+    
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
+        console.log('Timer tick, prev:', prev);
         if (prev <= 1) {
+          console.log('Timer complete');
           setIsRunning(false);
           onComplete();
           return 0;
@@ -38,7 +42,10 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
       });
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => {
+      console.log('Clearing interval');
+      clearInterval(interval);
+    };
   }, [isOpen, isRunning, onComplete]);
 
   const formatTime = useCallback((seconds: number) => {
