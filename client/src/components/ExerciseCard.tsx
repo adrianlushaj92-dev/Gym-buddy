@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Minus, Check, TrendingUp } from "lucide-react";
+import { Plus, Minus, Check, TrendingUp, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SessionExercise, WorkoutSet } from "@shared/schema";
@@ -10,9 +10,11 @@ interface ExerciseCardProps {
   isUnlocked: boolean;
   onSetComplete: (setIndex: number) => void;
   onSetUpdate: (setIndex: number, field: 'weight' | 'reps', value: number) => void;
+  onManualRestTimer?: () => void;
+  autoStartRest?: boolean;
 }
 
-export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest }: ExerciseCardProps) {
   const [activeSetIndex, setActiveSetIndex] = useState(() => {
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
@@ -185,21 +187,36 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate 
                   </div>
                 </div>
                 
-                <Button
-                  size="sm"
-                  className={cn(
-                    "w-10 h-10 p-0",
-                    set.completed
-                      ? "bg-success text-white"
-                      : setIndex === activeSetIndex
-                        ? "bg-gray-300 text-gray-600 hover:bg-success hover:text-white"
-                        : "bg-gray-300 text-gray-600"
+                <div className="flex items-center space-x-2">
+                  <Button
+                    size="sm"
+                    className={cn(
+                      "w-10 h-10 p-0",
+                      set.completed
+                        ? "bg-success text-white"
+                        : setIndex === activeSetIndex
+                          ? "bg-gray-300 text-gray-600 hover:bg-success hover:text-white"
+                          : "bg-gray-300 text-gray-600"
+                    )}
+                    onClick={() => handleSetComplete(setIndex)}
+                    disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
+                  >
+                    <Check className="w-4 h-4" />
+                  </Button>
+                  
+                  {/* Manual Rest Timer Button - only show when set is completed and auto-start is disabled */}
+                  {set.completed && !autoStartRest && onManualRestTimer && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={onManualRestTimer}
+                      className="w-8 h-8 p-0 text-orange-500 hover:bg-orange-50"
+                      title="Start rest timer"
+                    >
+                      <Clock className="w-4 h-4" />
+                    </Button>
                   )}
-                  onClick={() => handleSetComplete(setIndex)}
-                  disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
-                >
-                  <Check className="w-4 h-4" />
-                </Button>
+                </div>
               </div>
             ))}
           </div>

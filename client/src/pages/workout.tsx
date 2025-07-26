@@ -50,10 +50,13 @@ export default function WorkoutPage() {
 
   const maxDays = (userSettings as any)?.maxDays || 3;
   
-  // Update rest timer duration when settings change
+  // Update rest timer duration and auto-start when settings change
   useEffect(() => {
     if ((userSettings as any)?.restDuration) {
       setRestTimerDuration((userSettings as any).restDuration);
+    }
+    if ((userSettings as any)?.autoStartRest !== undefined) {
+      setRestTimerAutoStart((userSettings as any).autoStartRest);
     }
   }, [userSettings]);
 
@@ -156,9 +159,11 @@ export default function WorkoutPage() {
       return updated;
     });
     
-    // Always show rest timer after completing any set
-    console.log('Setting showRestTimer to true');
-    setShowRestTimer(true);
+    // Show rest timer after completing any set (based on user setting)
+    if (restTimerAutoStart) {
+      console.log('Setting showRestTimer to true');
+      setShowRestTimer(true);
+    }
   };
 
   // Handle set update
@@ -637,6 +642,8 @@ export default function WorkoutPage() {
               isUnlocked={unlockedExercises.has(exercise.id)}
               onSetComplete={(setIndex) => handleSetComplete(exercise.id, setIndex)}
               onSetUpdate={(setIndex, field, value) => handleSetUpdate(exercise.id, setIndex, field, value)}
+              onManualRestTimer={() => setShowRestTimer(true)}
+              autoStartRest={restTimerAutoStart}
             />
           ))}
 
