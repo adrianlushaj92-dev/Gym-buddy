@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { WorkoutHeader } from "@/components/WorkoutHeader";
 import { WorkoutTabs } from "@/components/WorkoutTabs";
 import { ExerciseCard } from "@/components/ExerciseCard";
-import { RestTimer } from "@/components/RestTimer";
+import { SimpleRestTimer } from "@/components/SimpleRestTimer";
 import { RestTimerSettings } from "@/components/RestTimerSettings";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { SwipeableWorkoutCard } from "@/components/SwipeableWorkoutCard";
@@ -669,19 +669,11 @@ export default function WorkoutPage() {
       )}
 
       {/* Rest Timer */}
-      <RestTimer
+      <SimpleRestTimer
         isOpen={showRestTimer}
         duration={restTimerDuration}
         onComplete={() => {
-          console.log('Rest timer completed');
-          setShowRestTimer(false);
-        }}
-        onSkip={() => {
-          console.log('Rest timer skipped');
-          setShowRestTimer(false);
-        }}
-        onClose={() => {
-          console.log('Rest timer closed');
+          console.log('Simple rest timer completed');
           setShowRestTimer(false);
         }}
       />
