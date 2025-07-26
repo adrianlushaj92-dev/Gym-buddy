@@ -60,19 +60,37 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-      <div className="bg-card rounded-xl shadow-2xl border border-border p-6 max-w-md w-full mx-4">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+      onClick={(e) => {
+        // Prevent background click from closing
+        if (e.target === e.currentTarget) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      <div 
+        className="bg-card rounded-xl shadow-2xl border border-border p-6 max-w-md w-full mx-4"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-card-foreground">Rest Timer</h2>
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
               console.log('Rest timer close button clicked');
               onClose();
             }}
             className="h-8 w-8 p-0"
+            type="button"
           >
             <X className="w-4 h-4" />
           </Button>
@@ -122,8 +140,13 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
             <Button
               variant="outline"
               size="lg"
-              onClick={toggleTimer}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleTimer();
+              }}
               className="flex items-center space-x-2"
+              type="button"
             >
               {isRunning ? (
                 <>
@@ -141,8 +164,13 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
             <Button
               variant="default"
               size="lg"
-              onClick={handleSkip}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleSkip();
+              }}
               className="flex items-center space-x-2"
+              type="button"
             >
               <SkipForward className="w-5 h-5" />
               <span>Skip Rest</span>
