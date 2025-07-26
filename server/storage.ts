@@ -14,7 +14,10 @@ import {
   type UserSettings,
   type InsertUserSettings,
   type UserProfile,
-  type InsertUserProfile
+  type InsertUserProfile,
+  type PersonalBest,
+  type SessionExercise,
+  type WorkoutSet
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, inArray, sql } from "drizzle-orm";
@@ -51,6 +54,9 @@ export interface IStorage {
   getUserProfile(): Promise<UserProfile | undefined>;
   createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
   updateUserProfile(updates: Partial<InsertUserProfile>): Promise<UserProfile | undefined>;
+  
+  // Personal bests
+  getPersonalBests(): Promise<PersonalBest[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -314,6 +320,68 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userProfile.id, profile.id))
       .returning();
     return updatedProfile;
+  }
+
+  async getPersonalBests(): Promise<PersonalBest[]> {
+    // Get all completed workout sessions
+    const sessions = await db.select().from(workoutSessions)
+      .where(eq(workoutSessions.completed, true))
+      .orderBy(desc(workoutSessions.date));
+
+    // Create a map to track personal bests for each exercise
+    const personalBests = new Map<string, PersonalBest>();
+
+    // Process each session to find personal bests
+    for (const session of sessions) {
+      const exercises = session.exercises as SessionExercise[];
+      
+      for (const exercise of exercises) {
+        if (!exercise.sets || exercise.sets.length === 0) continue;
+
+        const exerciseId = exercise.id;
+        const exerciseName = exercise.name;
+        
+        // Find the best set in this exercise session
+        for (const set of exercise.sets) {
+          if (!set.completed || set.weight <= 0 || set.reps <= 0) continue;
+
+          const existing = personalBests.get(exerciseId);
+          const sessionDate = new Date(session.date).toISOString().split('T')[0];
+
+          if (!existing) {
+            // First time seeing this exercise
+            personalBests.set(exerciseId, {
+              exerciseId,
+              exerciseName,
+              maxWeight: set.weight,
+              maxWeightReps: set.reps,
+              maxWeightDate: sessionDate,
+              maxReps: set.reps,
+              maxRepsWeight: set.weight,
+              maxRepsDate: sessionDate
+            });
+          } else {
+            // Update if this is a new max weight
+            if (set.weight > existing.maxWeight) {
+              existing.maxWeight = set.weight;
+              existing.maxWeightReps = set.reps;
+              existing.maxWeightDate = sessionDate;
+            }
+            
+            // Update if this is a new max reps
+            if (set.reps > existing.maxReps) {
+              existing.maxReps = set.reps;
+              existing.maxRepsWeight = set.weight;
+              existing.maxRepsDate = sessionDate;
+            }
+          }
+        }
+      }
+    }
+
+    return Array.from(personalBests.values()).sort((a, b) => 
+      a.exerciseName.localeCompare(b.exerciseName)
+    );
   }
 }
 

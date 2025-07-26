@@ -110,3 +110,15 @@ export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
 export interface WorkoutWithDays extends Workout {
   assignedDays: number[];
 }
+
+// Personal Best data structure
+export interface PersonalBest {
+  exerciseId: string;
+  exerciseName: string;
+  maxWeight: number;
+  maxWeightReps: number;
+  maxWeightDate: string;
+  maxReps: number;
+  maxRepsWeight: number;
+  maxRepsDate: string;
+}

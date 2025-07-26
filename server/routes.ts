@@ -309,6 +309,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get personal bests
+  app.get("/api/personal-bests", async (req, res) => {
+    try {
+      const personalBests = await storage.getPersonalBests();
+      res.json(personalBests);
+    } catch (error) {
+      console.error('Error fetching personal bests:', error);
+      res.status(500).json({ message: "Failed to fetch personal bests" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
