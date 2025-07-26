@@ -30,6 +30,7 @@ export default function WorkoutPage() {
   const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
   const [showRestTimer, setShowRestTimer] = useState(false);
   const [restTimerDuration, setRestTimerDuration] = useState(90);
+  const [restTimerAutoStart, setRestTimerAutoStart] = useState(true);
   const { duration, isActive, startWorkout, finishWorkout } = useWorkoutTimer();
   const { toast } = useToast();
 
@@ -415,14 +416,16 @@ export default function WorkoutPage() {
         onSettingsClick={() => {}}
       />
       
-      {/* Add Rest Timer Settings in header area */}
-      <div className="bg-card border-b border-border">
-        <div className="container mx-auto px-4 py-2">
-          <div className="flex justify-end">
-            <RestTimerSettings />
+      {/* Add Rest Timer Settings in header area - Only show during active workout */}
+      {currentSession && (
+        <div className="bg-card border-b border-border">
+          <div className="container mx-auto px-4 py-2">
+            <div className="flex justify-end">
+              <RestTimerSettings />
+            </div>
           </div>
         </div>
-      </div>
+      )}
       
       <WorkoutTabs
         activeDay={activeDay}
