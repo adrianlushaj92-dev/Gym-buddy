@@ -1,7 +1,6 @@
 import { useEffect, useCallback } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, SkipForward } from "lucide-react";
+import { Play, Pause, SkipForward, X } from "lucide-react";
 import { useTimer } from "@/hooks/useTimer";
 
 interface RestTimerProps {
@@ -61,19 +60,25 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   }
 
   return (
-    <Dialog 
-      open={isOpen} 
-      onOpenChange={(open) => {
-        console.log('Dialog onOpenChange called with:', open);
-        if (!open) {
-          onClose();
-        }
-      }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <DialogTitle className="text-center text-xl font-bold">Rest Timer</DialogTitle>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+      <div className="bg-card rounded-xl shadow-2xl border border-border p-6 max-w-md w-full mx-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-card-foreground">Rest Timer</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              console.log('Rest timer close button clicked');
+              onClose();
+            }}
+            className="h-8 w-8 p-0"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
         
-        <div className="flex flex-col items-center space-y-6 py-6">
+        <div className="flex flex-col items-center space-y-6">
           {/* Circular Progress */}
           <div className="relative w-48 h-48">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
@@ -152,7 +157,7 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }
