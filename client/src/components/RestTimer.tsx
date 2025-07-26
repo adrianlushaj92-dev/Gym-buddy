@@ -48,10 +48,7 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
     }
   };
 
-  const handleSkip = () => {
-    reset(0);
-    onSkip();
-  };
+  // Remove handleSkip since we handle it directly in the button
 
   const progressPercentage = ((duration - timeLeft) / duration) * 100;
 
@@ -78,22 +75,8 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="text-center mb-6">
           <h2 className="text-xl font-bold text-card-foreground">Rest Timer</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              console.log('Rest timer close button clicked');
-              onClose();
-            }}
-            className="h-8 w-8 p-0"
-            type="button"
-          >
-            <X className="w-4 h-4" />
-          </Button>
         </div>
         
         <div className="flex flex-col items-center space-y-6">
@@ -167,7 +150,8 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                handleSkip();
+                console.log('Skip rest button clicked - closing timer');
+                onClose();
               }}
               className="flex items-center space-x-2"
               type="button"
