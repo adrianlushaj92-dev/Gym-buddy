@@ -155,13 +155,8 @@ export default function WorkoutPage() {
       return updated;
     });
     
-    // Show rest timer after set completion if there are still incomplete exercises
-    setTimeout(() => {
-      const hasIncompleteExercises = updatedExercises.some(ex => !ex.completed);
-      if (hasIncompleteExercises) {
-        setShowRestTimer(true);
-      }
-    }, 100); // Small delay to ensure state is updated
+    // Always show rest timer after completing any set
+    setShowRestTimer(true);
   };
 
   // Handle set update

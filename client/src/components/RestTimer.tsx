@@ -34,6 +34,10 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
 
   // Debug current state
   console.log('RestTimer render:', { isOpen, timeLeft, isRunning, duration });
+  
+  if (!isOpen) {
+    return null; // Don't render anything when closed
+  }
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
