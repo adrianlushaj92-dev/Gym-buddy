@@ -18,17 +18,22 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   // Reset and start timer when modal opens
   useEffect(() => {
     if (isOpen) {
+      console.log('RestTimer: Opening with duration:', duration);
       reset(duration);
-      start();
+      setTimeout(() => start(), 100); // Small delay to ensure reset completes
     }
   }, [isOpen, duration, reset, start]);
 
   // Handle timer completion
   useEffect(() => {
     if (timeLeft === 0 && isOpen) {
+      console.log('RestTimer: Timer completed');
       onComplete();
     }
   }, [timeLeft, isOpen, onComplete]);
+
+  // Debug current state
+  console.log('RestTimer render:', { isOpen, timeLeft, isRunning, duration });
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
