@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Plus, Minus, Check, TrendingUp, Clock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Plus, Minus, Check, TrendingUp, Clock, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { SessionExercise, WorkoutSet } from "@shared/schema";
+import type { SessionExercise, WorkoutSet, PersonalBest } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
 interface ExerciseCardProps {
@@ -19,6 +20,15 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
   });
+
+  // Fetch personal bests to show PB for this exercise
+  const { data: personalBests } = useQuery<PersonalBest[]>({
+    queryKey: ['/api/personal-bests']
+  });
+
+  // Find the personal best for this specific exercise (match by exercise name)
+  const exercisePB = personalBests?.find(pb => pb.exerciseName === exercise.name);
+  const pbWeight = exercisePB?.maxWeight || 0;
 
   const lastPerformance = exercise.sets
     .filter(set => set.completed && set.reps > 0)
@@ -62,10 +72,20 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 exercise.completed ? "bg-success" : "bg-gray-300"
               )}
             />
-            <div>
+            <div className="flex-1">
               <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
               <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
             </div>
+            
+            {/* Personal Best Display */}
+            {pbWeight > 0 && (
+              <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-md">
+                <Award className="w-4 h-4 text-orange-600" />
+                <span className="text-sm font-medium text-orange-700">
+                  PB: {pbWeight}kg
+                </span>
+              </div>
+            )}
           </div>
           <div className="flex items-center space-x-2">
             <span className={cn(
@@ -76,9 +96,6 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
             )}>
               {exercise.sets.length} sets
             </span>
-            <button className="p-2 hover:bg-gray-200 rounded-lg transition-colors">
-              <TrendingUp className="w-4 h-4 text-gray-500" />
-            </button>
           </div>
         </div>
       </div>
