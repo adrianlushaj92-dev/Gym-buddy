@@ -26,11 +26,11 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
 
   // Handle timer completion
   useEffect(() => {
-    if (timeLeft === 0 && isOpen) {
+    if (timeLeft === 0 && isOpen && isRunning === false) {
       console.log('RestTimer: Timer completed');
       onComplete();
     }
-  }, [timeLeft, isOpen, onComplete]);
+  }, [timeLeft, isOpen, isRunning, onComplete]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -61,7 +61,15 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog 
+      open={isOpen} 
+      onOpenChange={(open) => {
+        console.log('Dialog onOpenChange called with:', open);
+        if (!open) {
+          onClose();
+        }
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogTitle className="text-center text-xl font-bold">Rest Timer</DialogTitle>
         

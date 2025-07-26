@@ -156,6 +156,7 @@ export default function WorkoutPage() {
     });
     
     // Always show rest timer after completing any set
+    console.log('Setting showRestTimer to true');
     setShowRestTimer(true);
   };
 
@@ -671,9 +672,18 @@ export default function WorkoutPage() {
       <RestTimer
         isOpen={showRestTimer}
         duration={restTimerDuration}
-        onComplete={() => setShowRestTimer(false)}
-        onSkip={() => setShowRestTimer(false)}
-        onClose={() => setShowRestTimer(false)}
+        onComplete={() => {
+          console.log('Rest timer completed');
+          setShowRestTimer(false);
+        }}
+        onSkip={() => {
+          console.log('Rest timer skipped');
+          setShowRestTimer(false);
+        }}
+        onClose={() => {
+          console.log('Rest timer closed');
+          setShowRestTimer(false);
+        }}
       />
     </div>
   );
