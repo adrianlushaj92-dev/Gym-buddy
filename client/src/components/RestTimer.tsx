@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, SkipForward } from "lucide-react";
+import { useTimer } from "@/hooks/useTimer";
 
 interface RestTimerProps {
   isOpen: boolean;
@@ -12,41 +13,22 @@ interface RestTimerProps {
 }
 
 export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: RestTimerProps) {
-  const [timeLeft, setTimeLeft] = useState(duration);
-  const [isRunning, setIsRunning] = useState(true);
+  const { seconds: timeLeft, isRunning, start, pause, reset } = useTimer(duration);
 
-  // Reset timer when duration changes or modal opens
+  // Reset and start timer when modal opens
   useEffect(() => {
     if (isOpen) {
-      setTimeLeft(duration);
-      setIsRunning(true);
+      reset(duration);
+      start();
     }
-  }, [isOpen, duration]);
+  }, [isOpen, duration, reset, start]);
 
-  // Timer countdown logic
+  // Handle timer completion
   useEffect(() => {
-    if (!isOpen || !isRunning) return;
-
-    console.log('Starting timer with timeLeft:', timeLeft, 'isRunning:', isRunning);
-    
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        console.log('Timer tick, prev:', prev);
-        if (prev <= 1) {
-          console.log('Timer complete');
-          setIsRunning(false);
-          onComplete();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => {
-      console.log('Clearing interval');
-      clearInterval(interval);
-    };
-  }, [isOpen, isRunning, onComplete]);
+    if (timeLeft === 0 && isOpen) {
+      onComplete();
+    }
+  }, [timeLeft, isOpen, onComplete]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -55,11 +37,15 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   }, []);
 
   const toggleTimer = () => {
-    setIsRunning(!isRunning);
+    if (isRunning) {
+      pause();
+    } else {
+      start();
+    }
   };
 
   const handleSkip = () => {
-    setIsRunning(false);
+    reset(0);
     onSkip();
   };
 
