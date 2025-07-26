@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { WorkoutHeader } from "@/components/WorkoutHeader";
 import { WorkoutTabs } from "@/components/WorkoutTabs";
 import { ExerciseCard } from "@/components/ExerciseCard";
-import { RestTimerModal } from "@/components/RestTimerModal";
+import { RestTimer } from "@/components/RestTimer";
+import { RestTimerSettings } from "@/components/RestTimerSettings";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { SwipeableWorkoutCard } from "@/components/SwipeableWorkoutCard";
 import { WeekEditor } from "@/components/WeekEditor";
@@ -28,6 +29,7 @@ export default function WorkoutPage() {
   const [currentSession, setCurrentSession] = useState<WorkoutSession | null>(null);
   const [sessionExercises, setSessionExercises] = useState<SessionExercise[]>([]);
   const [showRestTimer, setShowRestTimer] = useState(false);
+  const [restTimerDuration, setRestTimerDuration] = useState(90);
   const { duration, isActive, startWorkout, finishWorkout } = useWorkoutTimer();
   const { toast } = useToast();
 
@@ -46,6 +48,13 @@ export default function WorkoutPage() {
   });
 
   const maxDays = (userSettings as any)?.maxDays || 3;
+  
+  // Update rest timer duration when settings change
+  useEffect(() => {
+    if ((userSettings as any)?.restDuration) {
+      setRestTimerDuration((userSettings as any).restDuration);
+    }
+  }, [userSettings]);
 
   // Fetch in-progress sessions for swipe-to-delete
   const { data: inProgressSessions } = useQuery<WorkoutSession[]>({
@@ -142,8 +151,11 @@ export default function WorkoutPage() {
       return updated;
     });
     
-    // Show rest timer after set completion
-    setShowRestTimer(true);
+    // Start rest timer if auto-start is enabled and there are more incomplete sets
+    const hasIncompleteExercises = updated.some(ex => !ex.completed);
+    if ((userSettings as any)?.autoStartRest && hasIncompleteExercises) {
+      setShowRestTimer(true);
+    }
   };
 
   // Handle set update
@@ -401,6 +413,15 @@ export default function WorkoutPage() {
         onSettingsClick={() => {}}
       />
       
+      {/* Add Rest Timer Settings in header area */}
+      <div className="bg-card border-b border-border">
+        <div className="container mx-auto px-4 py-2">
+          <div className="flex justify-end">
+            <RestTimerSettings />
+          </div>
+        </div>
+      </div>
+      
       <WorkoutTabs
         activeDay={activeDay}
         onDaySelect={setActiveDay}
@@ -443,6 +464,8 @@ export default function WorkoutPage() {
                     <p className="text-muted-foreground text-sm">Today • Day {currentWorkout.assignedDays[0] || 1}</p>
                     <span className="text-muted-foreground text-sm">•</span>
                     <WeekEditor />
+                    <span className="text-muted-foreground text-sm">•</span>
+                    <RestTimerSettings />
                   </div>
                 </div>
                 <div className="text-right">
@@ -643,11 +666,13 @@ export default function WorkoutPage() {
         </Button>
       )}
 
-      {/* Rest Timer Modal */}
-      <RestTimerModal
+      {/* Rest Timer */}
+      <RestTimer
         isOpen={showRestTimer}
+        duration={restTimerDuration}
+        onComplete={() => setShowRestTimer(false)}
+        onSkip={() => setShowRestTimer(false)}
         onClose={() => setShowRestTimer(false)}
-        initialTime={150} // 2:30 minutes
       />
     </div>
   );

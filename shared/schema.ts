@@ -22,6 +22,8 @@ export const userSettings = pgTable("user_settings", {
   id: serial("id").primaryKey(),
   currentWeek: integer("current_week").default(1).notNull(),
   maxDays: integer("max_days").default(3).notNull(),
+  restDuration: integer("rest_duration").default(90).notNull(), // seconds
+  autoStartRest: boolean("auto_start_rest").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

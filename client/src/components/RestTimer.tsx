@@ -1,0 +1,148 @@
+import { useState, useEffect, useCallback } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Play, Pause, SkipForward } from "lucide-react";
+
+interface RestTimerProps {
+  isOpen: boolean;
+  duration: number; // in seconds
+  onComplete: () => void;
+  onSkip: () => void;
+  onClose: () => void;
+}
+
+export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: RestTimerProps) {
+  const [timeLeft, setTimeLeft] = useState(duration);
+  const [isRunning, setIsRunning] = useState(true);
+
+  // Reset timer when duration changes or modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setTimeLeft(duration);
+      setIsRunning(true);
+    }
+  }, [isOpen, duration]);
+
+  // Timer countdown logic
+  useEffect(() => {
+    if (!isOpen || !isRunning || timeLeft <= 0) return;
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          setIsRunning(false);
+          onComplete();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, isRunning, timeLeft, onComplete]);
+
+  const formatTime = useCallback((seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }, []);
+
+  const toggleTimer = () => {
+    setIsRunning(!isRunning);
+  };
+
+  const handleSkip = () => {
+    setIsRunning(false);
+    onSkip();
+  };
+
+  const progressPercentage = ((duration - timeLeft) / duration) * 100;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogTitle className="text-center text-xl font-bold">Rest Timer</DialogTitle>
+        
+        <div className="flex flex-col items-center space-y-6 py-6">
+          {/* Circular Progress */}
+          <div className="relative w-48 h-48">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
+              {/* Background circle */}
+              <circle
+                cx="100"
+                cy="100"
+                r="90"
+                fill="none"
+                stroke="rgb(var(--muted))"
+                strokeWidth="8"
+              />
+              {/* Progress circle */}
+              <circle
+                cx="100"
+                cy="100"
+                r="90"
+                fill="none"
+                stroke="rgb(var(--primary))"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${2 * Math.PI * 90}`}
+                strokeDashoffset={`${2 * Math.PI * 90 * (1 - progressPercentage / 100)}`}
+                className="transition-all duration-1000 ease-linear"
+              />
+            </svg>
+            
+            {/* Timer display */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className="text-5xl font-bold text-primary">
+                {formatTime(timeLeft)}
+              </div>
+              <div className="text-sm text-muted-foreground mt-2">
+                {timeLeft === 0 ? "Time's up!" : "Rest time"}
+              </div>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={toggleTimer}
+              className="flex items-center space-x-2"
+            >
+              {isRunning ? (
+                <>
+                  <Pause className="w-5 h-5" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-5 h-5" />
+                  <span>Resume</span>
+                </>
+              )}
+            </Button>
+            
+            <Button
+              variant="default"
+              size="lg"
+              onClick={handleSkip}
+              className="flex items-center space-x-2"
+            >
+              <SkipForward className="w-5 h-5" />
+              <span>Skip Rest</span>
+            </Button>
+          </div>
+
+          {/* Rest complete message */}
+          {timeLeft === 0 && (
+            <div className="text-center">
+              <p className="text-lg font-medium text-primary">Rest complete!</p>
+              <p className="text-sm text-muted-foreground">Ready for your next set</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
