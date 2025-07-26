@@ -124,6 +124,8 @@ export default function WorkoutPage() {
 
   // Handle set completion
   const handleSetComplete = (exerciseId: string, setIndex: number) => {
+    let updatedExercises: SessionExercise[] = [];
+    
     setSessionExercises(prev => {
       const updated = prev.map(exercise => {
         if (exercise.id === exerciseId) {
@@ -142,6 +144,8 @@ export default function WorkoutPage() {
         return exercise;
       });
       
+      updatedExercises = updated;
+      
       // Save to server
       updateSessionMutation.mutate({
         exercises: updated,
@@ -151,11 +155,13 @@ export default function WorkoutPage() {
       return updated;
     });
     
-    // Start rest timer if auto-start is enabled and there are more incomplete sets
-    const hasIncompleteExercises = updated.some(ex => !ex.completed);
-    if ((userSettings as any)?.autoStartRest && hasIncompleteExercises) {
-      setShowRestTimer(true);
-    }
+    // Show rest timer after set completion if there are still incomplete exercises
+    setTimeout(() => {
+      const hasIncompleteExercises = updatedExercises.some(ex => !ex.completed);
+      if (hasIncompleteExercises) {
+        setShowRestTimer(true);
+      }
+    }, 100); // Small delay to ensure state is updated
   };
 
   // Handle set update
