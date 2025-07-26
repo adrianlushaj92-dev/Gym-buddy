@@ -8,32 +8,45 @@ interface SimpleRestTimerProps {
 
 export function SimpleRestTimer({ isOpen, duration, onComplete }: SimpleRestTimerProps) {
   const [timeLeft, setTimeLeft] = useState(duration);
+  const [startTime, setStartTime] = useState<number | null>(null);
 
   // Reset timer when opened
   useEffect(() => {
     if (isOpen) {
       console.log('SimpleRestTimer: Opening with duration:', duration);
       setTimeLeft(duration);
+      setStartTime(Date.now());
     }
   }, [isOpen, duration]);
 
-  // Countdown timer
+  // Smooth countdown timer using requestAnimationFrame for better performance
   useEffect(() => {
-    if (!isOpen || timeLeft <= 0) return;
+    if (!isOpen || !startTime) return;
 
-    const timer = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          console.log('SimpleRestTimer: Timer completed');
-          onComplete();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    let animationFrame: number;
 
-    return () => clearInterval(timer);
-  }, [isOpen, timeLeft, onComplete]);
+    const updateTimer = () => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const remaining = Math.max(0, duration - elapsed);
+      
+      setTimeLeft(remaining);
+      
+      if (remaining <= 0) {
+        console.log('SimpleRestTimer: Timer completed');
+        onComplete();
+      } else {
+        animationFrame = requestAnimationFrame(updateTimer);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(updateTimer);
+
+    return () => {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+    };
+  }, [isOpen, startTime, duration, onComplete]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -79,7 +92,7 @@ export function SimpleRestTimer({ isOpen, duration, onComplete }: SimpleRestTime
                 strokeLinecap="round"
                 strokeDasharray={`${2 * Math.PI * 90}`}
                 strokeDashoffset={`${2 * Math.PI * 90 * (1 - progressPercentage / 100)}`}
-                className="transition-all duration-1000 ease-linear"
+                className="transition-all duration-75 ease-linear"
               />
             </svg>
             
@@ -98,7 +111,7 @@ export function SimpleRestTimer({ isOpen, duration, onComplete }: SimpleRestTime
           <div className="w-full">
             <div className="w-full bg-muted rounded-full h-3">
               <div 
-                className="bg-primary h-3 rounded-full transition-all duration-1000 ease-linear" 
+                className="bg-primary h-3 rounded-full transition-all duration-75 ease-linear" 
                 style={{ width: `${progressPercentage}%` }}
               ></div>
             </div>
