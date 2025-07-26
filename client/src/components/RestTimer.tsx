@@ -32,18 +32,14 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
     }
   }, [timeLeft, isOpen, onComplete]);
 
-  // Debug current state
-  console.log('RestTimer render:', { isOpen, timeLeft, isRunning, duration });
-  
-  if (!isOpen) {
-    return null; // Don't render anything when closed
-  }
-
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }, []);
+
+  // Debug current state
+  console.log('RestTimer render:', { isOpen, timeLeft, isRunning, duration });
 
   const toggleTimer = () => {
     if (isRunning) {
@@ -59,6 +55,10 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
   };
 
   const progressPercentage = ((duration - timeLeft) / duration) * 100;
+
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
