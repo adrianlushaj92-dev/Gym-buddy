@@ -25,7 +25,7 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
 
   // Timer countdown logic
   useEffect(() => {
-    if (!isOpen || !isRunning || timeLeft <= 0) return;
+    if (!isOpen || !isRunning) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -39,7 +39,7 @@ export function RestTimer({ isOpen, duration, onComplete, onSkip, onClose }: Res
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isOpen, isRunning, timeLeft, onComplete]);
+  }, [isOpen, isRunning, onComplete]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
