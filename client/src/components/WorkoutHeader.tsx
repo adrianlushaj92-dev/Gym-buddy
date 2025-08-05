@@ -13,10 +13,13 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <img 
-              src={logoImage} 
-              alt="Gym Buddy" 
-              className="w-12 h-12 object-contain"
+            <div 
+              className="w-12 h-12 bg-contain bg-no-repeat bg-center"
+              style={{
+                backgroundImage: `url(${logoImage})`,
+                filter: 'brightness(0) invert(1)',
+                mixBlendMode: 'multiply'
+              }}
             />
           </div>
           <div className="flex items-center space-x-4">
