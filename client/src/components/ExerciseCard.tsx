@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Minus, Check, TrendingUp, Clock, Award, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,14 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
       setActiveSetIndex(nextIncompleteSet);
     }
   };
+
+  // Update active set index when new sets (drop sets) are added
+  useEffect(() => {
+    const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
+    if (firstIncompleteSet !== -1 && firstIncompleteSet !== activeSetIndex) {
+      setActiveSetIndex(firstIncompleteSet);
+    }
+  }, [exercise.sets.length, activeSetIndex]);
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
