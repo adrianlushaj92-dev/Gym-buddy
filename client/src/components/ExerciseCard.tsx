@@ -101,15 +101,12 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center space-x-2 text-left hover:bg-blue-50 rounded-lg p-2 transition-colors border-2 border-transparent hover:border-blue-200 w-full">
+                    <button className="flex items-center space-x-2 text-left hover:bg-gray-100 rounded p-1 -ml-1 transition-colors">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 flex items-center gap-1">
-                          {exercise.name}
-                          <span className="text-xs text-blue-600 font-normal">(click to change)</span>
-                        </h3>
+                        <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
                         <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
                       </div>
-                      <MoreHorizontal className="w-5 h-5 text-blue-500" />
+                      <MoreHorizontal className="w-4 h-4 text-gray-400" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
