@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Minus, Check, TrendingUp, Clock, Award } from "lucide-react";
+import { Plus, Minus, Check, TrendingUp, Clock, Award, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { SessionExercise, WorkoutSet, PersonalBest } from "@shared/schema";
@@ -13,9 +13,10 @@ interface ExerciseCardProps {
   onSetUpdate: (setIndex: number, field: 'weight' | 'reps', value: number) => void;
   onManualRestTimer?: () => void;
   autoStartRest?: boolean;
+  onAddDropSet?: (exerciseId: string) => void;
 }
 
-export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest, onAddDropSet }: ExerciseCardProps) {
   const [activeSetIndex, setActiveSetIndex] = useState(() => {
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
@@ -29,6 +30,13 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   // Find the personal best for this specific exercise (match by exercise name)
   const exercisePB = personalBests?.find(pb => pb.exerciseName === exercise.name);
   const pbWeight = exercisePB?.maxWeight || 0;
+
+  // Check if we're on the last regular set (not counting drop sets)
+  // For drop sets, we'll assume the original set count is the minimum of sets length
+  // Since exercises in sessions don't have targetSets, we'll use a different approach
+  const originalSetCount = 3; // Most exercises have 3 sets by default
+  const hasDropSets = exercise.sets.some((_, index) => index >= originalSetCount);
+  const lastRegularSetIndex = Math.min(originalSetCount - 1, exercise.sets.length - 1);
 
   const lastPerformance = exercise.sets
     .filter(set => set.completed && set.reps > 0)
@@ -117,24 +125,27 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
           </div>
         ) : (
           <div className="space-y-2">
-            {exercise.sets.map((set, setIndex) => (
+            {exercise.sets.map((set, setIndex) => {
+              const isDropSet = setIndex >= originalSetCount;
+              return (
               <div
                 key={setIndex}
                 className={cn(
                   "flex items-center space-x-3 p-3 rounded-lg",
                   set.completed ? "bg-green-50" : "bg-gray-50",
-                  !set.completed && setIndex > activeSetIndex && "opacity-60"
+                  !set.completed && setIndex > activeSetIndex && "opacity-60",
+                  isDropSet && "border-2 border-orange-200 bg-orange-50/50"
                 )}
               >
                 <div className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium",
                   set.completed 
-                    ? "bg-success text-white"
+                    ? isDropSet ? "bg-orange-500 text-white" : "bg-success text-white"
                     : setIndex === activeSetIndex 
-                      ? "bg-primary text-white"
+                      ? isDropSet ? "bg-orange-400 text-white" : "bg-primary text-white"
                       : "bg-gray-300 text-gray-600"
                 )}>
-                  {setIndex + 1}
+                  {isDropSet ? "D" : setIndex + 1}
                 </div>
                 
                 <div className="flex-1 grid grid-cols-2 gap-3">
@@ -235,7 +246,22 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   )}
                 </div>
               </div>
-            ))}
+            )})}
+            
+            {/* Drop Set Button - Show after last regular set is completed */}
+            {isUnlocked && onAddDropSet && exercise.sets[lastRegularSetIndex]?.completed && !hasDropSets && (
+              <div className="mt-3 pt-3 border-t border-gray-200">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onAddDropSet(exercise.id)}
+                  className="w-full flex items-center justify-center space-x-2 text-orange-600 border-orange-200 hover:bg-orange-50"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                  <span>Add Drop Set</span>
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>

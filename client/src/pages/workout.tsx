@@ -195,6 +195,40 @@ export default function WorkoutPage() {
     });
   };
 
+  // Handle add drop set
+  const handleAddDropSet = (exerciseId: string) => {
+    setSessionExercises(prev => {
+      const updated = prev.map(exercise => {
+        if (exercise.id === exerciseId) {
+          // Find the last completed set to base drop set weight on
+          const lastCompletedSet = exercise.sets.filter(set => set.completed).pop();
+          const dropSetWeight = lastCompletedSet ? Math.round((lastCompletedSet.weight * 0.7) * 4) / 4 : 0; // 70% of last weight
+          
+          const newDropSet = {
+            setNumber: exercise.sets.length + 1,
+            weight: dropSetWeight,
+            reps: 0,
+            completed: false
+          };
+          
+          return {
+            ...exercise,
+            sets: [...exercise.sets, newDropSet]
+          };
+        }
+        return exercise;
+      });
+      
+      // Save to server immediately
+      updateSessionMutation.mutate({
+        exercises: updated,
+        duration: duration
+      });
+      
+      return updated;
+    });
+  };
+
   // Finish workout
   const handleFinishWorkout = () => {
     if (!currentSession) return;
@@ -644,6 +678,7 @@ export default function WorkoutPage() {
               onSetUpdate={(setIndex, field, value) => handleSetUpdate(exercise.id, setIndex, field, value)}
               onManualRestTimer={() => setShowRestTimer(true)}
               autoStartRest={restTimerAutoStart}
+              onAddDropSet={handleAddDropSet}
             />
           ))}
 
