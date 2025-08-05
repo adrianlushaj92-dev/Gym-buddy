@@ -200,13 +200,9 @@ export default function WorkoutPage() {
     setSessionExercises(prev => {
       const updated = prev.map(exercise => {
         if (exercise.id === exerciseId) {
-          // Find the last completed set to base drop set weight on
-          const lastCompletedSet = exercise.sets.filter(set => set.completed).pop();
-          const dropSetWeight = lastCompletedSet ? Math.round((lastCompletedSet.weight * 0.7) * 4) / 4 : 0; // 70% of last weight
-          
           const newDropSet = {
             setNumber: exercise.sets.length + 1,
-            weight: dropSetWeight,
+            weight: 0, // Start with empty weight
             reps: 0,
             completed: false
           };
