@@ -14,11 +14,17 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div 
-              className="w-12 h-12 bg-contain bg-no-repeat bg-center"
+              className="w-12 h-12"
               style={{
-                backgroundImage: `url(${logoImage})`,
-                filter: 'brightness(0) invert(1)',
-                mixBlendMode: 'multiply'
+                backgroundColor: 'white',
+                maskImage: `url(${logoImage})`,
+                WebkitMaskImage: `url(${logoImage})`,
+                maskSize: 'contain',
+                WebkitMaskSize: 'contain',
+                maskRepeat: 'no-repeat',
+                WebkitMaskRepeat: 'no-repeat',
+                maskPosition: 'center',
+                WebkitMaskPosition: 'center'
               }}
             />
           </div>
