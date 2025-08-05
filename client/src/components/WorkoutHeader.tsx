@@ -1,5 +1,6 @@
 import { Clock, Settings } from "lucide-react";
 import { formatTimer } from "@/lib/workoutData";
+import logoImage from "@assets/IMG_5009_1754393192530.png";
 
 interface WorkoutHeaderProps {
   duration: number;
@@ -12,8 +13,11 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="text-2xl">💪</div>
-            <h1 className="text-xl font-bold">Gym Buddy</h1>
+            <img 
+              src={logoImage} 
+              alt="Gym Buddy" 
+              className="w-12 h-12 object-contain filter brightness-0 invert"
+            />
           </div>
           <div className="flex items-center space-x-4">
             <div className="bg-white/20 rounded-lg px-3 py-1 flex items-center space-x-2">
