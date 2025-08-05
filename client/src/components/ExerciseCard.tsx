@@ -98,23 +98,29 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
             />
             <div className="flex-1">
               {/* Exercise Name with Change Option */}
-              {onExerciseChange && availableExercises ? (
+              {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center space-x-1 text-left hover:bg-gray-100 rounded p-1 -ml-1">
-                      <div>
-                        <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
+                    <button className="flex items-center space-x-2 text-left hover:bg-blue-50 rounded-lg p-2 transition-colors border-2 border-transparent hover:border-blue-200 w-full">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-gray-900 flex items-center gap-1">
+                          {exercise.name}
+                          <span className="text-xs text-blue-600 font-normal">(click to change)</span>
+                        </h3>
                         <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
                       </div>
-                      <MoreHorizontal className="w-4 h-4 text-gray-400" />
+                      <MoreHorizontal className="w-5 h-5 text-blue-500" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-80">
+                  <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
+                    <div className="p-2 text-xs text-gray-500 border-b">
+                      Choose from {availableExercises.length} exercises:
+                    </div>
                     {availableExercises.map((availableExercise) => (
                       <DropdownMenuItem
                         key={availableExercise.id}
                         onClick={() => onExerciseChange(exercise.id, availableExercise)}
-                        className="flex flex-col items-start space-y-1 p-3"
+                        className="flex flex-col items-start space-y-1 p-3 hover:bg-accent cursor-pointer"
                       >
                         <span className="font-medium">{availableExercise.name}</span>
                         <span className="text-sm text-gray-500">{availableExercise.muscleGroup}</span>
