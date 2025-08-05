@@ -83,13 +83,13 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 300px;
-    height: 300px;
+    width: 400px;
+    height: 400px;
     background-image: url('@assets/IMG_5009_1754393192530.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    opacity: 0.03;
+    opacity: 0.08;
     z-index: -1;
     pointer-events: none;
   }
