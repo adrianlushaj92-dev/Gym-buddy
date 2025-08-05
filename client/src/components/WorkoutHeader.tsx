@@ -1,6 +1,6 @@
 import { Clock, Settings } from "lucide-react";
 import { formatTimer } from "@/lib/workoutData";
-import logoImage from "@assets/IMG_5011_1754393749413.png";
+import logoImage from "@assets/IMG_5010_1754394033389.png";
 
 interface WorkoutHeaderProps {
   duration: number;
@@ -14,7 +14,7 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div 
-              className="w-12 h-12"
+              className="h-8 w-20"
               style={{
                 backgroundColor: 'white',
                 maskImage: `url(${logoImage})`,
