@@ -570,7 +570,7 @@ export default function WorkoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background gym-buddy-bg">
       <WorkoutHeader 
         duration={duration}
         onSettingsClick={() => {}}

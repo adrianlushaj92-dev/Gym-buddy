@@ -33,7 +33,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background gym-buddy-bg">
       <header className="bg-card shadow-sm">
         <div className="container mx-auto px-4 py-6">
           <h1 className="text-2xl font-bold text-card-foreground">Workout History</h1>
