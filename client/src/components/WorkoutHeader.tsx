@@ -1,6 +1,6 @@
 import { Clock, Settings } from "lucide-react";
 import { formatTimer } from "@/lib/workoutData";
-import logoImage from "@assets/IMG_5010_1754394033389.png";
+// Logo will be inline SVG
 
 interface WorkoutHeaderProps {
   duration: number;
@@ -13,20 +13,9 @@ export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps)
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div 
-              className="h-8 w-20"
-              style={{
-                backgroundColor: 'white',
-                maskImage: `url(${logoImage})`,
-                WebkitMaskImage: `url(${logoImage})`,
-                maskSize: 'contain',
-                WebkitMaskSize: 'contain',
-                maskRepeat: 'no-repeat',
-                WebkitMaskRepeat: 'no-repeat',
-                maskPosition: 'center',
-                WebkitMaskPosition: 'center'
-              }}
-            />
+            <div className="text-white font-black text-lg tracking-tight">
+              GYM BUDDY
+            </div>
           </div>
           <div className="flex items-center space-x-4">
             <div className="bg-white/20 rounded-lg px-3 py-1 flex items-center space-x-2">
