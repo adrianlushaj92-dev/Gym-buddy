@@ -257,21 +257,97 @@ export default function WorkoutPage() {
     });
   };
 
-  // Get all available exercises from all workouts
+  // Comprehensive exercise library with all common gym exercises
   const getAllAvailableExercises = () => {
-    if (!workouts) return [];
-    
-    const allExercises: any[] = [];
-    workouts.forEach(workout => {
-      workout.exercises.forEach(exercise => {
-        // Avoid duplicates by checking if exercise already exists
-        if (!allExercises.find(ex => ex.id === exercise.id)) {
-          allExercises.push(exercise);
-        }
+    // Start with exercises from existing workouts
+    const workoutExercises: any[] = [];
+    if (workouts) {
+      workouts.forEach(workout => {
+        workout.exercises.forEach(exercise => {
+          if (!workoutExercises.find(ex => ex.id === exercise.id)) {
+            workoutExercises.push(exercise);
+          }
+        });
       });
+    }
+
+    // Add comprehensive exercise library
+    const exerciseLibrary = [
+      // Chest
+      { id: 'bench-press', name: 'Bench Press', muscleGroup: 'Chest' },
+      { id: 'incline-bench-press', name: 'Incline Bench Press', muscleGroup: 'Chest' },
+      { id: 'decline-bench-press', name: 'Decline Bench Press', muscleGroup: 'Chest' },
+      { id: 'dumbbell-press', name: 'Dumbbell Press', muscleGroup: 'Chest' },
+      { id: 'incline-dumbbell-press', name: 'Incline Dumbbell Press', muscleGroup: 'Chest' },
+      { id: 'dumbbell-flyes', name: 'Dumbbell Flyes', muscleGroup: 'Chest' },
+      { id: 'cable-crossovers', name: 'Cable Crossovers', muscleGroup: 'Chest' },
+      { id: 'push-ups', name: 'Push-ups', muscleGroup: 'Chest' },
+      { id: 'dips', name: 'Dips', muscleGroup: 'Chest' },
+      
+      // Back
+      { id: 'deadlift', name: 'Deadlift', muscleGroup: 'Back' },
+      { id: 'pull-ups', name: 'Pull-ups', muscleGroup: 'Back' },
+      { id: 'chin-ups', name: 'Chin-ups', muscleGroup: 'Back' },
+      { id: 'bent-over-row', name: 'Bent-over Row', muscleGroup: 'Back' },
+      { id: 'barbell-row', name: 'Barbell Row', muscleGroup: 'Back' },
+      { id: 'dumbbell-row', name: 'Dumbbell Row', muscleGroup: 'Back' },
+      { id: 'lat-pulldown', name: 'Lat Pulldown', muscleGroup: 'Back' },
+      { id: 'seated-cable-row', name: 'Seated Cable Row', muscleGroup: 'Back' },
+      { id: 't-bar-row', name: 'T-Bar Row', muscleGroup: 'Back' },
+      
+      // Shoulders
+      { id: 'overhead-press', name: 'Overhead Press', muscleGroup: 'Shoulders' },
+      { id: 'military-press', name: 'Military Press', muscleGroup: 'Shoulders' },
+      { id: 'dumbbell-shoulder-press', name: 'Dumbbell Shoulder Press', muscleGroup: 'Shoulders' },
+      { id: 'lateral-raises', name: 'Lateral Raises', muscleGroup: 'Shoulders' },
+      { id: 'front-raises', name: 'Front Raises', muscleGroup: 'Shoulders' },
+      { id: 'rear-delt-flyes', name: 'Rear Delt Flyes', muscleGroup: 'Shoulders' },
+      { id: 'upright-rows', name: 'Upright Rows', muscleGroup: 'Shoulders' },
+      { id: 'arnold-press', name: 'Arnold Press', muscleGroup: 'Shoulders' },
+      
+      // Legs
+      { id: 'squat', name: 'Squat', muscleGroup: 'Legs' },
+      { id: 'front-squat', name: 'Front Squat', muscleGroup: 'Legs' },
+      { id: 'leg-press', name: 'Leg Press', muscleGroup: 'Legs' },
+      { id: 'lunges', name: 'Lunges', muscleGroup: 'Legs' },
+      { id: 'bulgarian-split-squats', name: 'Bulgarian Split Squats', muscleGroup: 'Legs' },
+      { id: 'leg-extension', name: 'Leg Extension', muscleGroup: 'Legs' },
+      { id: 'leg-curl', name: 'Leg Curl', muscleGroup: 'Legs' },
+      { id: 'romanian-deadlift', name: 'Romanian Deadlift', muscleGroup: 'Legs' },
+      { id: 'stiff-leg-deadlift', name: 'Stiff Leg Deadlift', muscleGroup: 'Legs' },
+      { id: 'calf-raises', name: 'Calf Raises', muscleGroup: 'Legs' },
+      
+      // Arms
+      { id: 'bicep-curls', name: 'Bicep Curls', muscleGroup: 'Arms' },
+      { id: 'hammer-curls', name: 'Hammer Curls', muscleGroup: 'Arms' },
+      { id: 'preacher-curls', name: 'Preacher Curls', muscleGroup: 'Arms' },
+      { id: 'cable-curls', name: 'Cable Curls', muscleGroup: 'Arms' },
+      { id: 'tricep-dips', name: 'Tricep Dips', muscleGroup: 'Arms' },
+      { id: 'tricep-pushdowns', name: 'Tricep Pushdowns', muscleGroup: 'Arms' },
+      { id: 'overhead-tricep-extension', name: 'Overhead Tricep Extension', muscleGroup: 'Arms' },
+      { id: 'close-grip-bench-press', name: 'Close Grip Bench Press', muscleGroup: 'Arms' },
+      { id: 'diamond-push-ups', name: 'Diamond Push-ups', muscleGroup: 'Arms' },
+      
+      // Core
+      { id: 'plank', name: 'Plank', muscleGroup: 'Core' },
+      { id: 'crunches', name: 'Crunches', muscleGroup: 'Core' },
+      { id: 'sit-ups', name: 'Sit-ups', muscleGroup: 'Core' },
+      { id: 'russian-twists', name: 'Russian Twists', muscleGroup: 'Core' },
+      { id: 'leg-raises', name: 'Leg Raises', muscleGroup: 'Core' },
+      { id: 'mountain-climbers', name: 'Mountain Climbers', muscleGroup: 'Core' },
+      { id: 'bicycle-crunches', name: 'Bicycle Crunches', muscleGroup: 'Core' },
+      { id: 'dead-bug', name: 'Dead Bug', muscleGroup: 'Core' },
+    ];
+
+    // Combine and deduplicate
+    const allExercises = [...workoutExercises];
+    exerciseLibrary.forEach(exercise => {
+      if (!allExercises.find(ex => ex.id === exercise.id)) {
+        allExercises.push(exercise);
+      }
     });
-    
-    return allExercises;
+
+    return allExercises.sort((a, b) => a.name.localeCompare(b.name));
   };
 
   // Finish workout
@@ -714,9 +790,9 @@ export default function WorkoutPage() {
           )}
 
           {/* Exercise Cards */}
-          {sessionExercises.map((exercise) => (
+          {sessionExercises.map((exercise, index) => (
             <ExerciseCard
-              key={exercise.id}
+              key={`exercise-${index}-${exercise.name.replace(/\s+/g, '-').toLowerCase()}`}
               exercise={exercise}
               isUnlocked={unlockedExercises.has(exercise.id)}
               onSetComplete={(setIndex) => handleSetComplete(exercise.id, setIndex)}
