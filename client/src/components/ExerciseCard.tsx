@@ -98,7 +98,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-md">
                 <Award className="w-4 h-4 text-orange-600" />
                 <span className="text-sm font-medium text-orange-700">
-                  PB: {pbWeight}kg
+                  PB: {pbWeight}kg × {exercisePB?.maxWeightReps || 0}
                 </span>
               </div>
             )}
