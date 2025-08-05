@@ -225,6 +225,55 @@ export default function WorkoutPage() {
     });
   };
 
+  // Handle exercise change
+  const handleExerciseChange = (exerciseId: string, newExercise: any) => {
+    setSessionExercises(prev => {
+      const updated = prev.map(exercise => {
+        if (exercise.id === exerciseId) {
+          return {
+            ...exercise,
+            id: newExercise.id,
+            name: newExercise.name,
+            muscleGroup: newExercise.muscleGroup,
+            // Keep existing sets but reset them if needed
+            sets: exercise.sets.map(set => ({
+              ...set,
+              weight: 0,
+              reps: 0,
+              completed: false
+            }))
+          };
+        }
+        return exercise;
+      });
+      
+      // Save to server immediately
+      updateSessionMutation.mutate({
+        exercises: updated,
+        duration: duration
+      });
+      
+      return updated;
+    });
+  };
+
+  // Get all available exercises from all workouts
+  const getAllAvailableExercises = () => {
+    if (!workouts) return [];
+    
+    const allExercises: any[] = [];
+    workouts.forEach(workout => {
+      workout.exercises.forEach(exercise => {
+        // Avoid duplicates by checking if exercise already exists
+        if (!allExercises.find(ex => ex.id === exercise.id)) {
+          allExercises.push(exercise);
+        }
+      });
+    });
+    
+    return allExercises;
+  };
+
   // Finish workout
   const handleFinishWorkout = () => {
     if (!currentSession) return;
@@ -675,6 +724,8 @@ export default function WorkoutPage() {
               onManualRestTimer={() => setShowRestTimer(true)}
               autoStartRest={restTimerAutoStart}
               onAddDropSet={handleAddDropSet}
+              onExerciseChange={handleExerciseChange}
+              availableExercises={getAllAvailableExercises()}
             />
           ))}
 

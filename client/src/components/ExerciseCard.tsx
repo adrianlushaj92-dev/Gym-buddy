@@ -1,8 +1,14 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Minus, Check, TrendingUp, Clock, Award, ChevronDown } from "lucide-react";
+import { Plus, Minus, Check, TrendingUp, Clock, Award, ChevronDown, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { SessionExercise, WorkoutSet, PersonalBest } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
@@ -14,9 +20,11 @@ interface ExerciseCardProps {
   onManualRestTimer?: () => void;
   autoStartRest?: boolean;
   onAddDropSet?: (exerciseId: string) => void;
+  onExerciseChange?: (exerciseId: string, newExercise: any) => void;
+  availableExercises?: any[];
 }
 
-export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest, onAddDropSet }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest, onAddDropSet, onExerciseChange, availableExercises }: ExerciseCardProps) {
   const [activeSetIndex, setActiveSetIndex] = useState(() => {
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
@@ -89,8 +97,37 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               )}
             />
             <div className="flex-1">
-              <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
-              <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+              {/* Exercise Name with Change Option */}
+              {onExerciseChange && availableExercises ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center space-x-1 text-left hover:bg-gray-100 rounded p-1 -ml-1">
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
+                        <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+                      </div>
+                      <MoreHorizontal className="w-4 h-4 text-gray-400" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-80">
+                    {availableExercises.map((availableExercise) => (
+                      <DropdownMenuItem
+                        key={availableExercise.id}
+                        onClick={() => onExerciseChange(exercise.id, availableExercise)}
+                        className="flex flex-col items-start space-y-1 p-3"
+                      >
+                        <span className="font-medium">{availableExercise.name}</span>
+                        <span className="text-sm text-gray-500">{availableExercise.muscleGroup}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <div>
+                  <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
+                  <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+                </div>
+              )}
             </div>
             
             {/* Personal Best Display */}
