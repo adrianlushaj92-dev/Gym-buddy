@@ -86,14 +86,16 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   }, [exercise.sets.length, activeSetIndex]);
 
   return (
-    <div className="bg-gradient-to-br from-card to-card/60 rounded-2xl shadow-pop border border-border/20 overflow-hidden hover:shadow-glow transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm">
-      <div className="p-6 border-b border-border/10 bg-primary/5 relative">
+    <div className="bg-card rounded-3xl shadow-soft border border-border/10 overflow-hidden hover:shadow-glow transition-all duration-300 hover:scale-[1.01] backdrop-blur-sm">
+      <div className="p-8 border-b border-border/5 bg-gradient-card relative">
         <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-4">
+          <div className="flex items-start space-x-6">
             <div 
               className={cn(
-                "w-4 h-4 rounded-full mt-1 ring-2 ring-background shadow-sm",
-                exercise.completed ? "bg-primary" : "bg-muted"
+                "w-6 h-6 rounded-full mt-1 shadow-soft",
+                exercise.completed 
+                  ? "bg-gradient-warm shadow-glow" 
+                  : "bg-muted/60 border-2 border-border/30"
               )}
             />
             <div className="flex-1">
@@ -101,54 +103,54 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center space-x-2 text-left hover:bg-primary/10 rounded-xl p-2 -ml-2 transition-all duration-300">
+                    <button className="flex items-center space-x-3 text-left hover:bg-primary/10 rounded-2xl p-3 -ml-3 transition-all duration-300">
                       <div className="flex-1">
-                        <h3 className="text-xl font-bold text-foreground mb-1">{exercise.name}</h3>
-                        <p className="text-sm text-muted-foreground uppercase tracking-wide">{exercise.muscleGroup}</p>
+                        <h3 className="text-2xl font-black text-foreground mb-2">{exercise.name}</h3>
+                        <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wider">{exercise.muscleGroup}</p>
                       </div>
-                      <MoreHorizontal className="w-5 h-5 text-muted-foreground" />
+                      <MoreHorizontal className="w-6 h-6 text-muted-foreground" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto rounded-2xl border-border/20">
-                    <div className="p-3 text-xs text-muted-foreground border-b border-border/10">
+                  <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto rounded-3xl border-border/10 shadow-soft">
+                    <div className="p-4 text-xs text-muted-foreground border-b border-border/5 font-semibold">
                       Choose from {availableExercises.length} exercises:
                     </div>
                     {availableExercises.map((availableExercise) => (
                       <DropdownMenuItem
                         key={availableExercise.id}
                         onClick={() => onExerciseChange(exercise.id, availableExercise)}
-                        className="flex flex-col items-start space-y-1 p-3 hover:bg-primary/10 cursor-pointer rounded-xl m-1"
+                        className="flex flex-col items-start space-y-2 p-4 hover:bg-secondary/50 cursor-pointer rounded-2xl m-1"
                       >
-                        <span className="font-semibold">{availableExercise.name}</span>
-                        <span className="text-sm text-muted-foreground">{availableExercise.muscleGroup}</span>
+                        <span className="font-bold text-base">{availableExercise.name}</span>
+                        <span className="text-sm text-muted-foreground font-medium">{availableExercise.muscleGroup}</span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
                 <div>
-                  <h3 className="text-xl font-bold text-foreground mb-1">{exercise.name}</h3>
-                  <p className="text-sm text-muted-foreground uppercase tracking-wide">{exercise.muscleGroup}</p>
+                  <h3 className="text-2xl font-black text-foreground mb-2">{exercise.name}</h3>
+                  <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wider">{exercise.muscleGroup}</p>
                 </div>
               )}
             </div>
           </div>
           
-          <div className="flex flex-col items-end space-y-2">
+          <div className="flex flex-col items-end space-y-3">
             {/* Personal Best Display */}
             {pbWeight > 0 && (
-              <div className="flex items-center space-x-2 bg-primary/20 px-3 py-2 rounded-xl border border-primary/30">
-                <Award className="w-4 h-4 text-primary" />
-                <span className="text-sm font-bold text-primary">
+              <div className="flex items-center space-x-2 bg-gradient-warm/20 px-4 py-3 rounded-2xl border border-primary/20 shadow-soft">
+                <Award className="w-5 h-5 text-primary" />
+                <span className="text-sm font-black text-primary">
                   {pbWeight}kg × {exercisePB?.maxWeightReps || 0}
                 </span>
               </div>
             )}
             <span className={cn(
-              "text-xs px-3 py-1 rounded-full font-semibold",
+              "text-xs px-4 py-2 rounded-2xl font-bold shadow-soft",
               exercise.completed 
-                ? "bg-primary text-background"
-                : "bg-muted/50 text-muted-foreground"
+                ? "bg-gradient-warm text-white"
+                : "bg-muted/40 text-muted-foreground border border-border/20"
             )}>
               {exercise.sets.length} sets
             </span>
