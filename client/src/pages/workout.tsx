@@ -624,22 +624,22 @@ export default function WorkoutPage() {
           {/* Main Workout Card */}
           {currentWorkout && (
             <div className="col-span-full lg:col-span-3 bg-gradient-purple rounded-3xl p-10 border border-border/10 shadow-soft backdrop-blur-sm">
-              <div className="flex items-start justify-between mb-10">
-                <div>
-                  <h1 className="text-5xl font-black text-foreground mb-4 leading-tight">{currentWorkout.name}</h1>
-                  <div className="flex items-center space-x-4">
-                    <span className="bg-gradient-warm text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-soft">
+              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-10 space-y-6 lg:space-y-0">
+                <div className="flex-1">
+                  <h1 className="text-4xl lg:text-5xl font-black text-foreground mb-4 leading-tight">{currentWorkout.name}</h1>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="bg-gradient-warm text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-soft">
                       Day {currentWorkout.assignedDays[0] || 1}
                     </span>
                     <WeekEditor />
                     <RestTimerSettings />
                   </div>
                 </div>
-                <div className="text-right bg-card/80 backdrop-blur-sm rounded-2xl p-6 border border-border/20 shadow-soft">
-                  <div className="text-3xl font-black text-primary">
+                <div className="text-center lg:text-right bg-card/80 backdrop-blur-sm rounded-2xl p-4 border border-border/20 shadow-soft flex-shrink-0">
+                  <div className="text-2xl font-black text-primary">
                     {currentWorkout.exercises[0]?.lastWeight || 0}
                   </div>
-                  <div className="text-sm text-muted-foreground font-semibold">kg last session</div>
+                  <div className="text-xs text-muted-foreground font-semibold">kg last session</div>
                 </div>
               </div>
               
