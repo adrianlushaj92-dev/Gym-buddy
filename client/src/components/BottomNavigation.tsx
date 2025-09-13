@@ -22,8 +22,8 @@ export function BottomNavigation() {
               className={cn(
                 "flex flex-col items-center space-y-1 py-2 px-3 transition-all duration-300 rounded-lg",
                 location === href 
-                  ? "text-black ring-elevated bg-gradient-brand/10" 
-                  : "text-black hover:text-black hover:bg-white/5 hover:scale-105"
+                  ? "text-white ring-elevated bg-gradient-brand/10" 
+                  : "text-white hover:text-white hover:bg-white/5 hover:scale-105"
               )}
             >
               <Icon className="w-5 h-5" />
