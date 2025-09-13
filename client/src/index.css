@@ -13,7 +13,7 @@
   --card-foreground: hsl(300, 4%, 13%);
   --border: hsl(0, 0%, 85%);
   --input: hsl(0, 0%, 95%);
-  --primary: hsl(37, 85%, 66%);
+  --primary: hsl(258, 70%, 55%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(262, 32%, 90%);
   --secondary-foreground: hsl(300, 4%, 13%);
@@ -22,12 +22,12 @@
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 100%);
   --success: hsl(120, 50%, 45%);
-  --ring: hsl(37, 85%, 66%);
+  --ring: hsl(258, 70%, 55%);
   --radius: 1.5rem;
   
   /* Pastel brand colors from inspiration */
   --lavender: hsl(262, 32%, 90%);
-  --warm-orange: hsl(37, 85%, 66%);
+  --deep-purple: hsl(258, 70%, 55%);
   --dreamy-purple: hsl(258, 12%, 72%);
   --warm-gray: hsl(0, 7%, 44%);
   --soft-white: hsl(0, 0%, 97%);
@@ -35,8 +35,8 @@
   
   /* Soft gradient definitions */
   --gradient-hero: linear-gradient(135deg, var(--lavender) 0%, var(--soft-white) 100%);
-  --gradient-card: linear-gradient(135deg, hsla(262, 32%, 90%, 0.3) 0%, hsla(37, 85%, 66%, 0.2) 100%);
-  --gradient-warm: linear-gradient(135deg, var(--warm-orange) 0%, hsl(45, 85%, 70%) 100%);
+  --gradient-card: linear-gradient(135deg, hsla(262, 32%, 90%, 0.3) 0%, hsla(258, 70%, 55%, 0.15) 100%);
+  --gradient-warm: linear-gradient(135deg, var(--deep-purple) 0%, hsl(268, 70%, 60%) 100%);
   --gradient-purple: linear-gradient(135deg, var(--lavender) 0%, var(--dreamy-purple) 100%);
 }
 
