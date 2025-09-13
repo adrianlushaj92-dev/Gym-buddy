@@ -13,29 +13,29 @@
   --card-foreground: hsl(0, 0%, 95%);
   --border: hsl(0, 0%, 30%);
   --input: hsl(0, 0%, 25%);
-  --primary: hsl(280, 40%, 45%);
+  --primary: hsl(120, 40%, 45%);
   --primary-foreground: hsl(0, 0%, 95%);
-  --secondary: hsl(280, 15%, 60%);
+  --secondary: hsl(120, 15%, 60%);
   --secondary-foreground: hsl(0, 0%, 15%);
   --accent: hsl(0, 0%, 15%);
   --accent-foreground: hsl(0, 0%, 95%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --success: hsl(120, 50%, 45%);
-  --ring: hsl(280, 60%, 58%);
+  --ring: hsl(120, 60%, 58%);
   --radius: 0.5rem;
   
   /* Brand accent colors */
-  --brand-1: hsl(280, 40%, 45%);
-  --brand-2: hsl(260, 50%, 35%);
+  --brand-1: hsl(120, 40%, 45%);
+  --brand-2: hsl(140, 50%, 35%);
   --graphite: hsl(0, 0%, 12%);
   --graphite-2: hsl(0, 0%, 18%);
-  --glow: hsla(280, 80%, 55%, 0.5);
+  --glow: hsla(120, 80%, 55%, 0.5);
   
   /* Gradient definitions */
-  --gradient-hero: radial-gradient(1200px 600px at 20% -10%, hsl(280,10%,20%) 0%, transparent 60%), linear-gradient(160deg, var(--brand-1), var(--brand-2));
+  --gradient-hero: radial-gradient(1200px 600px at 20% -10%, hsl(120,10%,20%) 0%, transparent 60%), linear-gradient(160deg, var(--brand-1), var(--brand-2));
   --gradient-brand: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
-  --gradient-card: linear-gradient(135deg, hsla(280, 20%, 15%, 0.9) 0%, hsla(260, 20%, 15%, 0.9) 100%);
+  --gradient-card: linear-gradient(135deg, hsla(120, 20%, 15%, 0.9) 0%, hsla(140, 20%, 15%, 0.9) 100%);
 }
 
 .dark {
@@ -49,16 +49,16 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(0, 0%, 28%);
   --input: hsl(0, 0%, 22%);
-  --primary: hsl(280, 35%, 50%);
+  --primary: hsl(120, 35%, 50%);
   --primary-foreground: hsl(0, 0%, 95%);
-  --secondary: hsl(280, 8%, 75%);
+  --secondary: hsl(120, 8%, 75%);
   --secondary-foreground: hsl(0, 0%, 15%);
   --accent: hsl(0, 0%, 12%);
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 70%, 55%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --success: hsl(120, 55%, 50%);
-  --ring: hsl(280, 50%, 65%);
+  --ring: hsl(120, 50%, 65%);
   --radius: 0.5rem;
 }
 
