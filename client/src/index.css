@@ -13,16 +13,16 @@
   --card-foreground: hsl(0, 0%, 95%);
   --border: hsl(0, 0%, 20%);
   --input: hsl(0, 0%, 15%);
-  --primary: hsl(0, 84%, 60%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(14, 100%, 57%);
-  --secondary-foreground: hsl(0, 0%, 100%);
+  --primary: hsl(210, 8%, 75%);
+  --primary-foreground: hsl(0, 0%, 20%);
+  --secondary: hsl(210, 6%, 70%);
+  --secondary-foreground: hsl(0, 0%, 20%);
   --accent: hsl(0, 0%, 15%);
   --accent-foreground: hsl(0, 0%, 95%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --success: hsl(120, 50%, 45%);
-  --ring: hsl(0, 84%, 60%);
+  --ring: hsl(210, 8%, 75%);
   --radius: 0.5rem;
 }
 
@@ -37,16 +37,16 @@
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(0, 0%, 18%);
   --input: hsl(0, 0%, 12%);
-  --primary: hsl(0, 90%, 65%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(10, 100%, 62%);
-  --secondary-foreground: hsl(0, 0%, 100%);
+  --primary: hsl(210, 10%, 80%);
+  --primary-foreground: hsl(0, 0%, 15%);
+  --secondary: hsl(210, 8%, 75%);
+  --secondary-foreground: hsl(0, 0%, 15%);
   --accent: hsl(0, 0%, 12%);
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 70%, 55%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --success: hsl(120, 55%, 50%);
-  --ring: hsl(0, 90%, 65%);
+  --ring: hsl(210, 10%, 80%);
   --radius: 0.5rem;
 }
 
