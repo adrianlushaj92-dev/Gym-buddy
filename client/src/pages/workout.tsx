@@ -618,41 +618,44 @@ export default function WorkoutPage() {
       </div>
 
       <main className="container mx-auto px-4 py-6 pb-24">
-        <div className="space-y-4">
-          {/* Workout Day Header */}
+        {/* Modern Card Grid Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          {/* Main Workout Card */}
           {currentWorkout && (
-            <div className="bg-card rounded-xl shadow-sm p-6 border border-border">
-              <div className="flex items-center justify-between mb-4">
+            <div className="col-span-full lg:col-span-3 bg-gradient-to-br from-card to-card/50 rounded-2xl p-8 border border-border/20 shadow-pop">
+              <div className="flex items-start justify-between mb-8">
                 <div>
-                  <h2 className="text-2xl font-bold text-card-foreground">{currentWorkout.name}</h2>
-                  <div className="flex items-center space-x-2">
-                    <p className="text-muted-foreground text-sm">Today • Day {currentWorkout.assignedDays[0] || 1}</p>
-                    <span className="text-muted-foreground text-sm">•</span>
+                  <h1 className="text-4xl font-bold text-foreground mb-3">{currentWorkout.name}</h1>
+                  <div className="flex items-center space-x-4">
+                    <span className="bg-primary/20 text-primary px-4 py-2 rounded-full text-sm font-semibold border border-primary/30">
+                      Day {currentWorkout.assignedDays[0] || 1}
+                    </span>
                     <WeekEditor />
-                    <span className="text-muted-foreground text-sm">•</span>
                     <RestTimerSettings />
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-lg font-bold text-primary">
-                    {currentWorkout.exercises[0]?.lastWeight || 0} kg
+                <div className="text-right bg-primary/10 rounded-xl p-4 border border-primary/20">
+                  <div className="text-2xl font-bold text-primary">
+                    {currentWorkout.exercises[0]?.lastWeight || 0}
                   </div>
-                  <div className="text-xs text-muted-foreground">Last session</div>
+                  <div className="text-sm text-muted-foreground">kg last session</div>
                 </div>
               </div>
               
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="bg-muted rounded-lg p-3">
-                  <div className="text-lg font-bold text-primary">{progress.completedExercises}</div>
-                  <div className="text-xs text-muted-foreground">Exercises</div>
+              {/* Stats Grid */}
+              <div className="grid grid-cols-3 gap-6">
+                <div className="bg-background/60 backdrop-blur rounded-xl p-4 border border-border/30">
+                  <div className="text-3xl font-bold text-primary mb-1">{progress.completedExercises}</div>
+                  <div className="text-sm text-muted-foreground">Exercises Done</div>
                 </div>
-                <div className="bg-muted rounded-lg p-3">
-                  <div className="text-lg font-bold text-success">{progress.completedSets}</div>
-                  <div className="text-xs text-muted-foreground">Total Sets</div>
+                <div className="bg-background/60 backdrop-blur rounded-xl p-4 border border-border/30">
+                  <div className="text-3xl font-bold text-primary mb-1">{progress.completedSets}</div>
+                  <div className="text-sm text-muted-foreground">Sets Complete</div>
                 </div>
-                <div className="bg-muted rounded-lg p-3">
-                  <div className="text-lg font-bold text-secondary">{totalVolume.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground">Volume (kg)</div>
+                <div className="bg-background/60 backdrop-blur rounded-xl p-4 border border-border/30">
+                  <div className="text-3xl font-bold text-primary mb-1">{totalVolume.toLocaleString()}</div>
+                  <div className="text-sm text-muted-foreground">Total Volume</div>
                 </div>
               </div>
 
