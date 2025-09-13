@@ -86,14 +86,14 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   }, [exercise.sets.length, activeSetIndex]);
 
   return (
-    <div className="glass rounded-xl shadow-pop border-0 overflow-hidden hover:shadow-glow transition-all duration-300 hover:-translate-y-1 bg-gradient-card backdrop-blur-xl">
-      <div className="p-4 border-b border-white/10 bg-gradient-brand/10 relative">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+    <div className="bg-gradient-to-br from-card to-card/60 rounded-2xl shadow-pop border border-border/20 overflow-hidden hover:shadow-glow transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm">
+      <div className="p-6 border-b border-border/10 bg-primary/5 relative">
+        <div className="flex items-start justify-between">
+          <div className="flex items-start space-x-4">
             <div 
               className={cn(
-                "w-3 h-3 rounded-full",
-                exercise.completed ? "bg-success" : "bg-muted"
+                "w-4 h-4 rounded-full mt-1 ring-2 ring-background shadow-sm",
+                exercise.completed ? "bg-primary" : "bg-muted"
               )}
             />
             <div className="flex-1">
@@ -101,25 +101,25 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center space-x-2 text-left hover:bg-white/10 rounded p-1 -ml-1 transition-all duration-300">
+                    <button className="flex items-center space-x-2 text-left hover:bg-primary/10 rounded-xl p-2 -ml-2 transition-all duration-300">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-foreground">{exercise.name}</h3>
-                        <p className="text-sm text-muted-foreground">{exercise.muscleGroup}</p>
+                        <h3 className="text-xl font-bold text-foreground mb-1">{exercise.name}</h3>
+                        <p className="text-sm text-muted-foreground uppercase tracking-wide">{exercise.muscleGroup}</p>
                       </div>
-                      <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
+                      <MoreHorizontal className="w-5 h-5 text-muted-foreground" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
-                    <div className="p-2 text-xs text-muted-foreground border-b">
+                  <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto rounded-2xl border-border/20">
+                    <div className="p-3 text-xs text-muted-foreground border-b border-border/10">
                       Choose from {availableExercises.length} exercises:
                     </div>
                     {availableExercises.map((availableExercise) => (
                       <DropdownMenuItem
                         key={availableExercise.id}
                         onClick={() => onExerciseChange(exercise.id, availableExercise)}
-                        className="flex flex-col items-start space-y-1 p-3 hover:bg-accent cursor-pointer"
+                        className="flex flex-col items-start space-y-1 p-3 hover:bg-primary/10 cursor-pointer rounded-xl m-1"
                       >
-                        <span className="font-medium">{availableExercise.name}</span>
+                        <span className="font-semibold">{availableExercise.name}</span>
                         <span className="text-sm text-muted-foreground">{availableExercise.muscleGroup}</span>
                       </DropdownMenuItem>
                     ))}
@@ -127,28 +127,28 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 </DropdownMenu>
               ) : (
                 <div>
-                  <h3 className="font-semibold text-foreground">{exercise.name}</h3>
-                  <p className="text-sm text-muted-foreground">{exercise.muscleGroup}</p>
+                  <h3 className="text-xl font-bold text-foreground mb-1">{exercise.name}</h3>
+                  <p className="text-sm text-muted-foreground uppercase tracking-wide">{exercise.muscleGroup}</p>
                 </div>
               )}
             </div>
-            
+          </div>
+          
+          <div className="flex flex-col items-end space-y-2">
             {/* Personal Best Display */}
             {pbWeight > 0 && (
-              <div className="flex items-center space-x-1 bg-gradient-brand/20 px-2 py-1 rounded-md border border-white/20">
+              <div className="flex items-center space-x-2 bg-primary/20 px-3 py-2 rounded-xl border border-primary/30">
                 <Award className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-foreground">
-                  PB: {pbWeight}kg × {exercisePB?.maxWeightReps || 0}
+                <span className="text-sm font-bold text-primary">
+                  {pbWeight}kg × {exercisePB?.maxWeightReps || 0}
                 </span>
               </div>
             )}
-          </div>
-          <div className="flex items-center space-x-2">
             <span className={cn(
-              "text-xs px-2 py-1 rounded-full",
+              "text-xs px-3 py-1 rounded-full font-semibold",
               exercise.completed 
-                ? "bg-success text-white"
-                : "bg-muted text-muted-foreground"
+                ? "bg-primary text-background"
+                : "bg-muted/50 text-muted-foreground"
             )}>
               {exercise.sets.length} sets
             </span>
@@ -156,41 +156,43 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
         </div>
       </div>
 
-      <div className="p-4 space-y-3">
+      <div className="p-6 space-y-4">
         {lastPerformance && (
-          <div className="bg-primary/10 rounded-lg p-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Last workout:</span>
-              <span className="font-medium">{exercise.sets[0]?.weight || 0} kg × {lastPerformance}</span>
+          <div className="bg-primary/10 rounded-xl p-4 border border-primary/20">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground font-medium">Previous performance:</span>
+              <span className="font-bold text-primary">{exercise.sets[0]?.weight || 0} kg × {lastPerformance}</span>
             </div>
           </div>
         )}
 
         {!isUnlocked ? (
-          <div className="text-center py-4 text-muted-foreground">
-            <div className="text-2xl mb-2">🔒</div>
-            <p className="text-sm">Complete previous exercise to unlock</p>
+          <div className="text-center py-8 text-muted-foreground">
+            <div className="text-4xl mb-3">🔒</div>
+            <p className="font-medium">Complete previous exercise to unlock</p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {exercise.sets.map((set, setIndex) => {
               const isDropSet = setIndex >= originalSetCount;
               return (
               <div
                 key={setIndex}
                 className={cn(
-                  "flex items-center space-x-3 p-3 rounded-lg",
-                  set.completed ? "bg-success/15" : "bg-muted/50",
-                  !set.completed && setIndex > activeSetIndex && "opacity-60",
-                  isDropSet && "border-2 border-orange-500/20 bg-orange-500/10"
+                  "flex items-center space-x-4 p-4 rounded-xl border transition-all duration-200",
+                  set.completed 
+                    ? "bg-primary/10 border-primary/30 shadow-sm" 
+                    : "bg-background/60 border-border/20",
+                  !set.completed && setIndex > activeSetIndex && "opacity-50",
+                  isDropSet && "border-2 border-primary/40 bg-primary/15"
                 )}
               >
                 <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium",
+                  "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm",
                   set.completed 
-                    ? isDropSet ? "bg-orange-500 text-white" : "bg-success text-white"
+                    ? "bg-primary text-background" 
                     : setIndex === activeSetIndex 
-                      ? isDropSet ? "bg-orange-400 text-white" : "bg-primary text-white"
+                      ? "bg-primary/80 text-background" 
                       : "bg-muted text-muted-foreground"
                 )}>
                   {isDropSet ? "D" : setIndex + 1}
