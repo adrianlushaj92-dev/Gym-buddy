@@ -17,7 +17,8 @@ import {
   type InsertUserProfile,
   type PersonalBest,
   type SessionExercise,
-  type WorkoutSet
+  type WorkoutSet,
+  type Exercise
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, inArray, sql } from "drizzle-orm";
