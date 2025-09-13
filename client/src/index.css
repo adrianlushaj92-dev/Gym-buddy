@@ -3,63 +3,66 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 7%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(0, 0%, 15%);
-  --muted-foreground: hsl(0, 0%, 60%);
-  --popover: hsl(0, 0%, 10%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(0, 0%, 12%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(0, 0%, 20%);
-  --input: hsl(0, 0%, 15%);
-  --primary: hsl(16, 100%, 60%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(0, 0%, 20%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(16, 100%, 60%);
-  --accent-foreground: hsl(0, 0%, 7%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(0, 0%, 98%);
+  --background: hsl(0, 0%, 97%);
+  --foreground: hsl(300, 4%, 13%);
+  --muted: hsl(0, 0%, 92%);
+  --muted-foreground: hsl(0, 7%, 44%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(300, 4%, 13%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(300, 4%, 13%);
+  --border: hsl(0, 0%, 85%);
+  --input: hsl(0, 0%, 95%);
+  --primary: hsl(37, 85%, 66%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(262, 32%, 90%);
+  --secondary-foreground: hsl(300, 4%, 13%);
+  --accent: hsl(262, 32%, 90%);
+  --accent-foreground: hsl(300, 4%, 13%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
   --success: hsl(120, 50%, 45%);
-  --ring: hsl(16, 100%, 60%);
-  --radius: 1rem;
+  --ring: hsl(37, 85%, 66%);
+  --radius: 1.5rem;
   
-  /* Brand accent colors */
-  --brand-1: hsl(16, 100%, 60%);
-  --brand-2: hsl(20, 100%, 55%);
-  --graphite: hsl(0, 0%, 7%);
-  --graphite-2: hsl(0, 0%, 12%);
-  --glow: hsla(16, 100%, 60%, 0.4);
+  /* Pastel brand colors from inspiration */
+  --lavender: hsl(262, 32%, 90%);
+  --warm-orange: hsl(37, 85%, 66%);
+  --dreamy-purple: hsl(258, 12%, 72%);
+  --warm-gray: hsl(0, 7%, 44%);
+  --soft-white: hsl(0, 0%, 97%);
+  --pure-white: hsl(0, 0%, 100%);
   
-  /* Gradient definitions */
-  --gradient-hero: radial-gradient(1200px 600px at 20% -10%, hsl(0,0%,10%) 0%, transparent 60%), linear-gradient(160deg, var(--brand-1), var(--brand-2));
-  --gradient-brand: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
-  --gradient-card: linear-gradient(135deg, hsla(16, 100%, 60%, 0.1) 0%, hsla(20, 100%, 55%, 0.1) 100%);
+  /* Soft gradient definitions */
+  --gradient-hero: linear-gradient(135deg, var(--lavender) 0%, var(--soft-white) 100%);
+  --gradient-card: linear-gradient(135deg, hsla(262, 32%, 90%, 0.3) 0%, hsla(37, 85%, 66%, 0.2) 100%);
+  --gradient-warm: linear-gradient(135deg, var(--warm-orange) 0%, hsl(45, 85%, 70%) 100%);
+  --gradient-purple: linear-gradient(135deg, var(--lavender) 0%, var(--dreamy-purple) 100%);
 }
 
-.dark {
-  --background: hsl(0, 0%, 7%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(0, 0%, 15%);
-  --muted-foreground: hsl(0, 0%, 60%);
-  --popover: hsl(0, 0%, 10%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(0, 0%, 12%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(0, 0%, 20%);
-  --input: hsl(0, 0%, 15%);
-  --primary: hsl(16, 100%, 60%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(0, 0%, 20%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(16, 100%, 60%);
-  --accent-foreground: hsl(0, 0%, 7%);
-  --destructive: hsl(0, 70%, 55%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --success: hsl(120, 55%, 50%);
-  --ring: hsl(16, 100%, 60%);
-  --radius: 1rem;
+/* Light theme is the default - keeping for consistency */
+.light {
+  --background: hsl(0, 0%, 97%);
+  --foreground: hsl(300, 4%, 13%);
+  --muted: hsl(0, 0%, 92%);
+  --muted-foreground: hsl(0, 7%, 44%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(300, 4%, 13%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(300, 4%, 13%);
+  --border: hsl(0, 0%, 85%);
+  --input: hsl(0, 0%, 95%);
+  --primary: hsl(37, 85%, 66%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(262, 32%, 90%);
+  --secondary-foreground: hsl(300, 4%, 13%);
+  --accent: hsl(262, 32%, 90%);
+  --accent-foreground: hsl(300, 4%, 13%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --success: hsl(120, 50%, 45%);
+  --ring: hsl(37, 85%, 66%);
+  --radius: 1.5rem;
 }
 
 @layer base {
@@ -107,8 +110,12 @@
     background: var(--gradient-hero);
   }
   
-  .bg-gradient-brand {
-    background: var(--gradient-brand);
+  .bg-gradient-warm {
+    background: var(--gradient-warm);
+  }
+  
+  .bg-gradient-purple {
+    background: var(--gradient-purple);
   }
   
   .bg-gradient-card {
@@ -116,40 +123,44 @@
   }
   
   .text-gradient {
-    background: var(--gradient-brand);
+    background: var(--gradient-warm);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  /* Glass morphism effects */
+  /* Light glass morphism effects */
   .glass {
-    background: hsla(0, 0%, 100%, 0.06);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid hsla(0, 0%, 100%, 0.12);
+    background: hsla(0, 0%, 100%, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid hsla(0, 0%, 90%, 0.8);
   }
   
-  .glass-dark {
-    background: hsla(0, 0%, 0%, 0.4);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid hsla(0, 0%, 100%, 0.08);
+  .glass-light {
+    background: hsla(262, 32%, 95%, 0.6);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid hsla(262, 32%, 90%, 0.4);
   }
 
-  /* Enhanced shadows and depth */
+  /* Soft shadows for light theme */
   .shadow-pop {
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 
-                0 0 0 1px hsla(0, 0%, 100%, 0.06);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 
+                0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  
+  .shadow-soft {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   }
   
   .shadow-glow {
-    box-shadow: 0 0 20px var(--glow);
+    box-shadow: 0 0 24px hsla(37, 85%, 66%, 0.25);
   }
   
   .ring-elevated {
-    box-shadow: 0 0 0 2px var(--glow) inset;
+    box-shadow: 0 0 0 2px hsla(37, 85%, 66%, 0.3) inset;
   }
 
   /* Animation utilities */
