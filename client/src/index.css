@@ -3,43 +3,43 @@
 @tailwind utilities;
 
 :root {
-  /* Layered graphite surfaces */
-  --bg-1: hsl(220, 14%, 10%);
-  --bg-2: hsl(220, 14%, 13%);
-  --bg-3: hsl(220, 12%, 18%);
+  /* Clean light surfaces with depth */
+  --bg-1: hsl(0, 0%, 98%);
+  --bg-2: hsl(0, 0%, 94%);
+  --bg-3: hsl(220, 8%, 88%);
   
-  /* Typography hierarchy */
-  --text-1: hsl(0, 0%, 97%);
-  --text-2: hsl(0, 0%, 70%);
-  --text-3: hsl(0, 0%, 50%);
+  /* Strong typography hierarchy */
+  --text-1: hsl(220, 18%, 12%);
+  --text-2: hsl(220, 12%, 35%);
+  --text-3: hsl(220, 8%, 55%);
   
-  /* Electric accents */
-  --accent: hsl(190, 100%, 52%);
-  --accent-2: hsl(265, 85%, 60%);
-  --accent-muted: hsla(190, 100%, 52%, 0.15);
+  /* Bold masculine accents */
+  --accent: hsl(210, 100%, 45%);
+  --accent-2: hsl(16, 100%, 55%);
+  --accent-muted: hsla(210, 100%, 45%, 0.12);
   
   /* System colors */
-  --success: hsl(150, 60%, 42%);
-  --destructive: hsl(0, 84%, 60%);
-  --warning: hsl(45, 100%, 60%);
+  --success: hsl(142, 76%, 36%);
+  --destructive: hsl(0, 84%, 50%);
+  --warning: hsl(38, 92%, 50%);
   
-  /* Borders and effects */
-  --border-1: hsla(0, 0%, 100%, 0.08);
-  --border-2: hsla(0, 0%, 100%, 0.12);
-  --shadow-ambience: hsla(190, 100%, 52%, 0.12);
-  --focus-glow: hsla(190, 100%, 52%, 0.4);
+  /* Refined borders and effects */
+  --border-1: hsl(220, 8%, 82%);
+  --border-2: hsl(220, 12%, 75%);
+  --shadow-ambience: hsla(210, 100%, 45%, 0.15);
+  --focus-glow: hsla(210, 100%, 45%, 0.3);
   
   /* Standard mappings */
   --background: var(--bg-1);
   --foreground: var(--text-1);
   --muted: var(--bg-2);
   --muted-foreground: var(--text-2);
-  --popover: var(--bg-3);
+  --popover: hsl(0, 0%, 100%);
   --popover-foreground: var(--text-1);
-  --card: var(--bg-2);
+  --card: hsl(0, 0%, 100%);
   --card-foreground: var(--text-1);
   --border: var(--border-1);
-  --input: var(--bg-3);
+  --input: var(--bg-2);
   --primary: var(--accent);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: var(--bg-3);
@@ -47,13 +47,13 @@
   --accent-foreground: hsl(0, 0%, 100%);
   --destructive-foreground: hsl(0, 0%, 100%);
   --ring: var(--accent);
-  --radius: 0.75rem;
+  --radius: 1rem;
   
-  /* Sophisticated gradients */
+  /* Bold light gradients */
   --gradient-hero: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
-  --gradient-card: linear-gradient(135deg, var(--bg-2) 0%, var(--bg-3) 100%);
-  --gradient-accent: linear-gradient(135deg, var(--accent) 0%, hsla(190, 100%, 52%, 0.2) 100%);
-  --gradient-border: linear-gradient(135deg, var(--border-2) 0%, var(--accent-muted) 100%);
+  --gradient-card: linear-gradient(135deg, hsl(0, 0%, 100%) 0%, var(--bg-2) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--accent) 0%, hsl(220, 100%, 50%) 100%);
+  --gradient-border: linear-gradient(135deg, var(--border-1) 0%, var(--accent-muted) 100%);
 }
 
 /* Light theme is the default - keeping for consistency */
