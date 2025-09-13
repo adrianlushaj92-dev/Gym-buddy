@@ -57,9 +57,9 @@ export function WorkoutPreview({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   return (
-    <div className={cn("bg-card rounded-xl shadow-sm border border-border overflow-hidden", className)}>
+    <div className={cn("glass rounded-xl shadow-pop border-0 overflow-hidden hover:shadow-glow transition-all duration-300 hover:-translate-y-1 bg-gradient-card backdrop-blur-xl", className)}>
       <div 
-        className="p-4 cursor-pointer hover:bg-accent/50 transition-colors"
+        className="p-4 cursor-pointer hover:bg-white/5 transition-all duration-300 relative overflow-hidden"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center justify-between">

@@ -86,14 +86,14 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   }, [exercise.sets.length, activeSetIndex]);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-4 border-b bg-gray-50">
+    <div className="glass rounded-xl shadow-pop border-0 overflow-hidden hover:shadow-glow transition-all duration-300 hover:-translate-y-1 bg-gradient-card backdrop-blur-xl">
+      <div className="p-4 border-b border-white/10 bg-gradient-brand/10 relative">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <div 
               className={cn(
                 "w-3 h-3 rounded-full",
-                exercise.completed ? "bg-success" : "bg-gray-300"
+                exercise.completed ? "bg-success" : "bg-muted"
               )}
             />
             <div className="flex-1">
@@ -101,16 +101,16 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center space-x-2 text-left hover:bg-gray-100 rounded p-1 -ml-1 transition-colors">
+                    <button className="flex items-center space-x-2 text-left hover:bg-white/10 rounded p-1 -ml-1 transition-all duration-300">
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
-                        <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+                        <h3 className="font-semibold text-foreground">{exercise.name}</h3>
+                        <p className="text-sm text-muted-foreground">{exercise.muscleGroup}</p>
                       </div>
-                      <MoreHorizontal className="w-4 h-4 text-gray-400" />
+                      <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-80 max-h-96 overflow-y-auto">
-                    <div className="p-2 text-xs text-gray-500 border-b">
+                    <div className="p-2 text-xs text-muted-foreground border-b">
                       Choose from {availableExercises.length} exercises:
                     </div>
                     {availableExercises.map((availableExercise) => (
@@ -120,24 +120,24 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                         className="flex flex-col items-start space-y-1 p-3 hover:bg-accent cursor-pointer"
                       >
                         <span className="font-medium">{availableExercise.name}</span>
-                        <span className="text-sm text-gray-500">{availableExercise.muscleGroup}</span>
+                        <span className="text-sm text-muted-foreground">{availableExercise.muscleGroup}</span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
                 <div>
-                  <h3 className="font-semibold text-gray-900">{exercise.name}</h3>
-                  <p className="text-sm text-gray-600">{exercise.muscleGroup}</p>
+                  <h3 className="font-semibold text-foreground">{exercise.name}</h3>
+                  <p className="text-sm text-muted-foreground">{exercise.muscleGroup}</p>
                 </div>
               )}
             </div>
             
             {/* Personal Best Display */}
             {pbWeight > 0 && (
-              <div className="flex items-center space-x-1 bg-orange-50 px-2 py-1 rounded-md">
-                <Award className="w-4 h-4 text-orange-600" />
-                <span className="text-sm font-medium text-orange-700">
+              <div className="flex items-center space-x-1 bg-gradient-brand/20 px-2 py-1 rounded-md border border-white/20">
+                <Award className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium text-foreground">
                   PB: {pbWeight}kg × {exercisePB?.maxWeightReps || 0}
                 </span>
               </div>
@@ -148,7 +148,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               "text-xs px-2 py-1 rounded-full",
               exercise.completed 
                 ? "bg-success text-white"
-                : "bg-gray-300 text-gray-600"
+                : "bg-muted text-muted-foreground"
             )}>
               {exercise.sets.length} sets
             </span>
@@ -158,16 +158,16 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
 
       <div className="p-4 space-y-3">
         {lastPerformance && (
-          <div className="bg-blue-50 rounded-lg p-3">
+          <div className="bg-primary/10 rounded-lg p-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Last workout:</span>
+              <span className="text-muted-foreground">Last workout:</span>
               <span className="font-medium">{exercise.sets[0]?.weight || 0} kg × {lastPerformance}</span>
             </div>
           </div>
         )}
 
         {!isUnlocked ? (
-          <div className="text-center py-4 text-gray-500">
+          <div className="text-center py-4 text-muted-foreground">
             <div className="text-2xl mb-2">🔒</div>
             <p className="text-sm">Complete previous exercise to unlock</p>
           </div>
@@ -180,9 +180,9 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 key={setIndex}
                 className={cn(
                   "flex items-center space-x-3 p-3 rounded-lg",
-                  set.completed ? "bg-green-50" : "bg-gray-50",
+                  set.completed ? "bg-success/15" : "bg-muted/50",
                   !set.completed && setIndex > activeSetIndex && "opacity-60",
-                  isDropSet && "border-2 border-orange-200 bg-orange-50/50"
+                  isDropSet && "border-2 border-orange-500/20 bg-orange-500/10"
                 )}
               >
                 <div className={cn(
@@ -191,14 +191,14 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                     ? isDropSet ? "bg-orange-500 text-white" : "bg-success text-white"
                     : setIndex === activeSetIndex 
                       ? isDropSet ? "bg-orange-400 text-white" : "bg-primary text-white"
-                      : "bg-gray-300 text-gray-600"
+                      : "bg-muted text-muted-foreground"
                 )}>
                   {isDropSet ? "D" : setIndex + 1}
                 </div>
                 
                 <div className="flex-1 grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">Weight (kg)</label>
+                    <label className="text-xs text-muted-foreground mb-1 block">Weight (kg)</label>
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"
@@ -231,7 +231,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   </div>
                   
                   <div>
-                    <label className="text-xs text-gray-600 mb-1 block">Reps</label>
+                    <label className="text-xs text-muted-foreground mb-1 block">Reps</label>
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"
@@ -271,8 +271,8 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                       set.completed
                         ? "bg-success text-white"
                         : setIndex === activeSetIndex
-                          ? "bg-gray-300 text-gray-600 hover:bg-success hover:text-white"
-                          : "bg-gray-300 text-gray-600"
+                          ? "bg-muted text-muted-foreground hover:bg-success hover:text-white"
+                          : "bg-muted text-muted-foreground"
                     )}
                     onClick={() => handleSetComplete(setIndex)}
                     disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
@@ -286,7 +286,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                       variant="ghost"
                       size="sm"
                       onClick={onManualRestTimer}
-                      className="w-8 h-8 p-0 text-orange-500 hover:bg-orange-50"
+                      className="w-8 h-8 p-0 text-orange-500 hover:bg-orange-500/10"
                       title="Start rest timer"
                     >
                       <Clock className="w-4 h-4" />
@@ -298,12 +298,12 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
             
             {/* Drop Set Button - Show after last regular set is completed */}
             {isUnlocked && onAddDropSet && exercise.sets[lastRegularSetIndex]?.completed && !hasDropSets && (
-              <div className="mt-3 pt-3 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-border">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => onAddDropSet(exercise.id)}
-                  className="w-full flex items-center justify-center space-x-2 text-orange-600 border-orange-200 hover:bg-orange-50"
+                  className="w-full flex items-center justify-center space-x-2 text-orange-600 border-orange-500/20 hover:bg-orange-500/10"
                 >
                   <ChevronDown className="w-4 h-4" />
                   <span>Add Drop Set</span>
