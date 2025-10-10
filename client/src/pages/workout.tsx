@@ -663,7 +663,7 @@ export default function WorkoutPage() {
                 <div className="mt-8 relative">
                   <Button 
                     onClick={() => createSessionMutation.mutate(currentWorkout.id)}
-                    className="w-full bg-gradient-to-r from-primary via-accent to-primary hover:from-accent hover:via-primary hover:to-accent text-white font-black py-8 text-2xl rounded-3xl shadow-elevated border-0 transition-all duration-500 hover:scale-105 hover:shadow-glow relative overflow-hidden group"
+                    className="w-full bg-gradient-to-r from-accent via-accent/80 to-accent hover:from-accent/80 hover:via-accent hover:to-accent/80 text-black font-black py-8 text-2xl rounded-3xl shadow-elevated border-0 transition-all duration-500 hover:scale-105 hover:shadow-glow relative overflow-hidden group"
                     disabled={createSessionMutation.isPending}
                   >
                     {/* Animated gradient overlay */}
@@ -675,7 +675,7 @@ export default function WorkoutPage() {
                   </Button>
                   
                   {/* Pulsing glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-primary rounded-3xl blur-2xl opacity-50 -z-10 animate-pulse" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-accent via-accent/60 to-accent rounded-3xl blur-2xl opacity-60 -z-10 animate-pulse" />
                 </div>
               )}
             </div>
@@ -793,7 +793,7 @@ export default function WorkoutPage() {
                   <Button
                     onClick={() => createSessionMutation.mutate(currentWorkout.id)}
                     disabled={createSessionMutation.isPending}
-                    className="w-full bg-gradient-to-r from-primary via-accent to-primary hover:from-accent hover:via-primary hover:to-accent text-white font-black py-8 text-2xl rounded-3xl shadow-elevated border-0 transition-all duration-500 hover:scale-105 hover:shadow-glow relative overflow-hidden group"
+                    className="w-full bg-gradient-to-r from-accent via-accent/80 to-accent hover:from-accent/80 hover:via-accent hover:to-accent/80 text-black font-black py-8 text-2xl rounded-3xl shadow-elevated border-0 transition-all duration-500 hover:scale-105 hover:shadow-glow relative overflow-hidden group"
                   >
                     {/* Animated gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 -skew-x-12 group-hover:animate-pulse" />
@@ -804,7 +804,7 @@ export default function WorkoutPage() {
                   </Button>
                   
                   {/* Pulsing glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-primary rounded-3xl blur-2xl opacity-50 -z-10 animate-pulse" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-accent via-accent/60 to-accent rounded-3xl blur-2xl opacity-60 -z-10 animate-pulse" />
                 </div>
               </div>
             </div>

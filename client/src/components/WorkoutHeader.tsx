@@ -9,7 +9,7 @@ interface WorkoutHeaderProps {
 
 export function WorkoutHeader({ duration, onSettingsClick }: WorkoutHeaderProps) {
   return (
-    <header className="bg-gradient-to-r from-primary via-accent to-primary text-white shadow-elevated sticky top-0 z-50 backdrop-blur-sm">
+    <header className="bg-gradient-to-r from-bg-1 via-bg-2 to-bg-1 text-white shadow-elevated sticky top-0 z-50 backdrop-blur-sm border-b-2 border-accent/30">
       <div className="container mx-auto px-6 py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
