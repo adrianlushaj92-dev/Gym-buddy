@@ -670,7 +670,7 @@ export default function WorkoutPage() {
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 -skew-x-12 group-hover:animate-pulse" />
                     
                     <span className="relative z-10 drop-shadow-lg">
-                      {createSessionMutation.isPending ? "🔥 Starting..." : "💪 START WORKOUT"}
+                      {createSessionMutation.isPending ? "Starting..." : "START WORKOUT"}
                     </span>
                   </Button>
                   
@@ -799,7 +799,7 @@ export default function WorkoutPage() {
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 -skew-x-12 group-hover:animate-pulse" />
                     
                     <span className="relative z-10 drop-shadow-lg">
-                      {createSessionMutation.isPending ? "🔥 Starting..." : "💪 START WORKOUT"}
+                      {createSessionMutation.isPending ? "Starting..." : "START WORKOUT"}
                     </span>
                   </Button>
                   
