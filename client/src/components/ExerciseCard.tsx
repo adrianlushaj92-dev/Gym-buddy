@@ -218,49 +218,49 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 </div>
                 
                 {/* Weight and Reps inputs */}
-                <div className="flex-1 flex gap-4">
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Weight (kg)</label>
+                <div className="flex-1 flex gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Weight</label>
                     <Input
                       type="number"
                       step="0.25"
                       value={set.weight === 0 ? '' : set.weight}
                       placeholder=""
                       onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                      className="block h-10 w-24 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       disabled={set.completed || setIndex > activeSetIndex}
                     />
                   </div>
                   
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-1">
                     <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Reps</label>
                     <Input
                       type="number"
                       value={set.reps || ''}
                       onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                      className="block h-10 w-24 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       disabled={set.completed || setIndex > activeSetIndex}
                       placeholder="--"
                     />
                   </div>
                 </div>
                 
-                {/* Check button with fixed width container */}
-                <div className="w-10 flex-shrink-0">
+                {/* Check button */}
+                <div className="flex-shrink-0">
                   <Button
                     size="sm"
                     className={cn(
-                      "w-10 h-10 p-0 rounded-2xl shadow-soft transition-all duration-300",
+                      "w-9 h-9 p-0 rounded-xl shadow-soft transition-all duration-300",
                       set.completed
                         ? "bg-gradient-to-br from-success to-success/80 text-white shadow-glow"
                         : setIndex === activeSetIndex
-                          ? "bg-bg-2 text-text-3 hover:bg-gradient-to-br hover:from-success hover:to-success/80 hover:text-white hover:shadow-glow hover:scale-110"
+                          ? "bg-gradient-accent text-white hover:shadow-glow hover:scale-105"
                           : "bg-bg-1 text-text-3 border border-border"
                     )}
                     onClick={() => handleSetComplete(setIndex)}
                     disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
                   >
-                    <Check className="w-5 h-5" />
+                    <Check className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
