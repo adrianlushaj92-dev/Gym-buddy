@@ -234,7 +234,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                         value={set.weight === 0 ? '' : set.weight}
                         placeholder=""
                         onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                        className="w-20 text-center h-10 text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 leading-10 px-0"
+                        className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         disabled={set.completed || setIndex > activeSetIndex}
                       />
                       <Button
@@ -265,7 +265,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                         type="number"
                         value={set.reps || ''}
                         onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                        className="w-20 text-center h-10 text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 leading-10 px-0"
+                        className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         disabled={set.completed || setIndex > activeSetIndex}
                         placeholder="--"
                       />
