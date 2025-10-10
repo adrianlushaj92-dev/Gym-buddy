@@ -185,7 +185,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               <div
                 key={setIndex}
                 className={cn(
-                  "flex items-center space-x-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
+                  "flex items-center gap-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
                   set.completed 
                     ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
                     : "bg-bg-3 border-border hover:border-border-2 hover:shadow-soft",
@@ -200,8 +200,10 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                     set.completed ? "bg-gradient-to-b from-primary to-success" : "bg-gradient-to-b from-accent to-accent-2"
                   )} />
                 )}
+                
+                {/* Set number */}
                 <div className={cn(
-                  "w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shadow-soft transition-all duration-300",
+                  "w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shadow-soft transition-all duration-300 flex-shrink-0",
                   set.completed 
                     ? "bg-gradient-accent text-white shadow-glow" 
                     : setIndex === activeSetIndex 
@@ -215,34 +217,36 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   )}
                 </div>
                 
-                <div className="flex-1 grid grid-cols-2 gap-3">
-                  <div className="flex flex-col">
-                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide h-4">Weight (kg)</label>
+                {/* Weight and Reps inputs */}
+                <div className="flex-1 flex gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Weight (kg)</label>
                     <Input
                       type="number"
                       step="0.25"
                       value={set.weight === 0 ? '' : set.weight}
                       placeholder=""
                       onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                      className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="block h-10 w-24 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       disabled={set.completed || setIndex > activeSetIndex}
                     />
                   </div>
                   
-                  <div className="flex flex-col">
-                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide h-4">Reps</label>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Reps</label>
                     <Input
                       type="number"
                       value={set.reps || ''}
                       onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                      className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="block h-10 w-24 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       disabled={set.completed || setIndex > activeSetIndex}
                       placeholder="--"
                     />
                   </div>
                 </div>
                 
-                <div className="flex items-end space-x-2">
+                {/* Check button with fixed width container */}
+                <div className="w-10 flex-shrink-0">
                   <Button
                     size="sm"
                     className={cn(
@@ -258,19 +262,6 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   >
                     <Check className="w-5 h-5" />
                   </Button>
-                  
-                  {/* Manual Rest Timer Button - only show when set is completed and auto-start is disabled */}
-                  {set.completed && !autoStartRest && onManualRestTimer && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={onManualRestTimer}
-                      className="w-8 h-8 p-0 text-orange-500 hover:bg-orange-500/10"
-                      title="Start rest timer"
-                    >
-                      <Clock className="w-4 h-4" />
-                    </Button>
-                  )}
                 </div>
               </div>
             )})}
