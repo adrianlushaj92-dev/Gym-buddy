@@ -215,9 +215,9 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   )}
                 </div>
                 
-                <div className="flex-1 grid grid-cols-2 gap-3 items-end">
-                  <div>
-                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Weight (kg)</label>
+                <div className="flex-1 grid grid-cols-2 gap-3">
+                  <div className="flex flex-col">
+                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide h-4">Weight (kg)</label>
                     <Input
                       type="number"
                       step="0.25"
@@ -229,8 +229,8 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                     />
                   </div>
                   
-                  <div>
-                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Reps</label>
+                  <div className="flex flex-col">
+                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide h-4">Reps</label>
                     <Input
                       type="number"
                       value={set.reps || ''}
