@@ -19,12 +19,11 @@ interface ExerciseCardProps {
   onSetUpdate: (setIndex: number, field: 'weight' | 'reps', value: number) => void;
   onManualRestTimer?: () => void;
   autoStartRest?: boolean;
-  onAddDropSet?: (exerciseId: string) => void;
   onExerciseChange?: (exerciseId: string, newExercise: any) => void;
   availableExercises?: any[];
 }
 
-export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest, onAddDropSet, onExerciseChange, availableExercises }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate, onManualRestTimer, autoStartRest, onExerciseChange, availableExercises }: ExerciseCardProps) {
   const [activeSetIndex, setActiveSetIndex] = useState(() => {
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;

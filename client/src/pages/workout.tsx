@@ -195,35 +195,6 @@ export default function WorkoutPage() {
     });
   };
 
-  // Handle add drop set
-  const handleAddDropSet = (exerciseId: string) => {
-    setSessionExercises(prev => {
-      const updated = prev.map(exercise => {
-        if (exercise.id === exerciseId) {
-          const newDropSet = {
-            setNumber: exercise.sets.length + 1,
-            weight: 0, // Start with empty weight
-            reps: 0,
-            completed: false
-          };
-          
-          return {
-            ...exercise,
-            sets: [...exercise.sets, newDropSet]
-          };
-        }
-        return exercise;
-      });
-      
-      // Save to server immediately
-      updateSessionMutation.mutate({
-        exercises: updated,
-        duration: duration
-      });
-      
-      return updated;
-    });
-  };
 
   // Handle exercise change
   const handleExerciseChange = (exerciseId: string, newExercise: any) => {
@@ -820,7 +791,6 @@ export default function WorkoutPage() {
               onSetUpdate={(setIndex, field, value) => handleSetUpdate(exercise.id, setIndex, field, value)}
               onManualRestTimer={() => setShowRestTimer(true)}
               autoStartRest={restTimerAutoStart}
-              onAddDropSet={handleAddDropSet}
               onExerciseChange={handleExerciseChange}
               availableExercises={getAllAvailableExercises()}
             />
