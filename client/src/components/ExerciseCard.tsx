@@ -86,18 +86,21 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   }, [exercise.sets.length, activeSetIndex]);
 
   return (
-    <div className="bg-card rounded-3xl shadow-soft border border-border/10 overflow-hidden hover:shadow-glow transition-all duration-300 hover:scale-[1.01] backdrop-blur-sm">
-      <div className="p-8 border-b border-border/5 bg-gradient-card relative">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-6">
-            <div 
-              className={cn(
-                "w-6 h-6 rounded-full mt-1 shadow-soft",
-                exercise.completed 
-                  ? "bg-gradient-warm shadow-glow" 
-                  : "bg-muted/60 border-2 border-border/30"
-              )}
-            />
+    <div className="gradient-border hover-lift shadow-elevated overflow-hidden">
+      <div className="bg-white rounded-3xl overflow-hidden">
+        <div className="p-8 border-b border-border/10 bg-gradient-to-br from-white to-bg-1 relative accent-strip">
+          <div className="flex items-start justify-between">
+            <div className="flex items-start space-x-6 pl-4">
+              <div 
+                className={cn(
+                  "w-7 h-7 rounded-full mt-1 shadow-soft flex items-center justify-center",
+                  exercise.completed 
+                    ? "bg-gradient-accent shadow-glow" 
+                    : "bg-muted/60 border-2 border-border/30"
+                )}
+              >
+                {exercise.completed && <Check className="w-4 h-4 text-white" />}
+              </div>
             <div className="flex-1">
               {/* Exercise Name with Change Option */}
               {onExerciseChange && availableExercises && availableExercises.length > 0 ? (
@@ -134,6 +137,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 </div>
               )}
             </div>
+            </div>
           </div>
           
           <div className="flex flex-col items-end space-y-3">
@@ -169,9 +173,9 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
         )}
 
         {!isUnlocked ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <div className="text-4xl mb-3">🔒</div>
-            <p className="font-medium">Complete previous exercise to unlock</p>
+          <div className="text-center py-12 text-muted-foreground">
+            <div className="text-5xl mb-4">🔒</div>
+            <p className="font-semibold text-lg">Complete previous exercise to unlock</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -181,37 +185,48 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
               <div
                 key={setIndex}
                 className={cn(
-                  "flex items-center space-x-4 p-4 rounded-xl border transition-all duration-200",
+                  "flex items-center space-x-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
                   set.completed 
-                    ? "bg-primary/10 border-primary/30 shadow-sm" 
-                    : "bg-background/60 border-border/20",
-                  !set.completed && setIndex > activeSetIndex && "opacity-50",
-                  isDropSet && "border-2 border-primary/40 bg-primary/15"
+                    ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
+                    : "bg-white border-border hover:border-border-2 hover:shadow-soft",
+                  !set.completed && setIndex > activeSetIndex && "opacity-40",
+                  isDropSet && "border-accent-2/50 bg-gradient-to-r from-accent-2/10 to-primary/10"
                 )}
               >
+                {/* Accent line for active/completed sets */}
+                {(set.completed || setIndex === activeSetIndex) && (
+                  <div className={cn(
+                    "absolute left-0 top-0 bottom-0 w-1",
+                    set.completed ? "bg-gradient-to-b from-primary to-success" : "bg-gradient-to-b from-accent to-accent-2"
+                  )} />
+                )}
                 <div className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shadow-sm",
+                  "w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shadow-soft transition-all duration-300",
                   set.completed 
-                    ? "bg-primary text-background" 
+                    ? "bg-gradient-accent text-white shadow-glow" 
                     : setIndex === activeSetIndex 
-                      ? "bg-primary/80 text-background" 
-                      : "bg-muted text-muted-foreground"
+                      ? "bg-gradient-to-br from-accent to-primary text-white shadow-accent" 
+                      : "bg-bg-2 text-text-3 border border-border"
                 )}>
-                  {isDropSet ? "D" : setIndex + 1}
+                  {isDropSet ? (
+                    <span className="text-sm">DROP</span>
+                  ) : (
+                    setIndex + 1
+                  )}
                 </div>
                 
                 <div className="flex-1 grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Weight (kg)</label>
+                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Weight (kg)</label>
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-8 h-8 p-0"
+                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
                         onClick={() => decrementValue(setIndex, 'weight')}
                         disabled={set.completed || setIndex > activeSetIndex}
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-4 h-4" />
                       </Button>
                       <Input
                         type="number"
@@ -219,49 +234,49 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                         value={set.weight === 0 ? '' : set.weight}
                         placeholder=""
                         onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                        className="w-16 text-center h-8 text-sm font-medium"
+                        className="w-20 text-center h-10 text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
                         disabled={set.completed || setIndex > activeSetIndex}
                       />
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-8 h-8 p-0"
+                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
                         onClick={() => incrementValue(setIndex, 'weight')}
                         disabled={set.completed || setIndex > activeSetIndex}
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
                   
                   <div>
-                    <label className="text-xs text-muted-foreground mb-1 block">Reps</label>
+                    <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Reps</label>
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-8 h-8 p-0"
+                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
                         onClick={() => decrementValue(setIndex, 'reps')}
                         disabled={set.completed || setIndex > activeSetIndex}
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-4 h-4" />
                       </Button>
                       <Input
                         type="number"
                         value={set.reps || ''}
                         onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                        className="w-16 text-center h-8 text-sm font-medium"
+                        className="w-20 text-center h-10 text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20"
                         disabled={set.completed || setIndex > activeSetIndex}
                         placeholder="--"
                       />
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="w-8 h-8 p-0"
+                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
                         onClick={() => incrementValue(setIndex, 'reps')}
                         disabled={set.completed || setIndex > activeSetIndex}
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
@@ -271,17 +286,17 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   <Button
                     size="sm"
                     className={cn(
-                      "w-10 h-10 p-0",
+                      "w-12 h-12 p-0 rounded-2xl shadow-soft transition-all duration-300",
                       set.completed
-                        ? "bg-success text-white"
+                        ? "bg-gradient-to-br from-success to-success/80 text-white shadow-glow"
                         : setIndex === activeSetIndex
-                          ? "bg-muted text-muted-foreground hover:bg-success hover:text-white"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-bg-2 text-text-3 hover:bg-gradient-to-br hover:from-success hover:to-success/80 hover:text-white hover:shadow-glow hover:scale-110"
+                          : "bg-bg-1 text-text-3 border border-border"
                     )}
                     onClick={() => handleSetComplete(setIndex)}
                     disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
                   >
-                    <Check className="w-4 h-4" />
+                    <Check className="w-5 h-5" />
                   </Button>
                   
                   {/* Manual Rest Timer Button - only show when set is completed and auto-start is disabled */}
@@ -302,15 +317,15 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
             
             {/* Drop Set Button - Show after last regular set is completed */}
             {isUnlocked && onAddDropSet && exercise.sets[lastRegularSetIndex]?.completed && !hasDropSets && (
-              <div className="mt-3 pt-3 border-t border-border">
+              <div className="mt-4 pt-4 border-t-2 border-dashed border-border">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => onAddDropSet(exercise.id)}
-                  className="w-full flex items-center justify-center space-x-2 text-orange-600 border-orange-500/20 hover:bg-orange-500/10"
+                  className="w-full flex items-center justify-center space-x-3 py-6 rounded-2xl bg-gradient-to-r from-accent-2/5 to-primary/5 border-2 border-accent-2/30 text-accent-2 font-bold hover:from-accent-2/15 hover:to-primary/15 hover:border-accent-2/50 hover:shadow-soft transition-all duration-300"
                 >
-                  <ChevronDown className="w-4 h-4" />
-                  <span>Add Drop Set</span>
+                  <ChevronDown className="w-5 h-5" />
+                  <span className="text-base">Add Drop Set</span>
                 </Button>
               </div>
             )}

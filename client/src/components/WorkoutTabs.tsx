@@ -30,24 +30,39 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
   });
 
   return (
-    <nav className="bg-card shadow-sm border-b border-border sticky top-16 z-40">
-      <div className="container mx-auto px-4">
-        <div className="flex space-x-0">
+    <nav className="bg-white/95 backdrop-blur-md shadow-soft border-b-2 border-border sticky top-16 z-40">
+      <div className="container mx-auto px-4 py-2">
+        <div className="flex space-x-2">
           {workoutLabels.map(({ day, label, workoutCount }) => (
             <button
               key={day}
               className={cn(
-                "flex-1 py-4 px-2 text-center font-medium transition-all",
+                "flex-1 py-4 px-3 text-center font-bold transition-all duration-300 rounded-2xl relative overflow-hidden",
                 activeDay === day 
-                  ? "text-primary border-b-2 border-primary bg-muted" 
-                  : "text-muted-foreground hover:text-primary hover:bg-muted"
+                  ? "text-white bg-gradient-to-br from-primary to-accent shadow-soft scale-105" 
+                  : "text-text-2 hover:text-primary hover:bg-bg-2 hover:shadow-soft"
               )}
               onClick={() => onDaySelect(day)}
             >
-              <div className="text-sm">
-                Day {day}
+              {/* Active indicator glow */}
+              {activeDay === day && (
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-accent/50 blur-lg -z-10" />
+              )}
+              
+              <div className={cn(
+                "text-sm font-black tracking-wide",
+                activeDay === day ? "text-white" : "text-text-2"
+              )}>
+                DAY {day}
               </div>
-              {label && <div className="text-xs text-muted-foreground">{label}</div>}
+              {label && (
+                <div className={cn(
+                  "text-xs mt-1 font-semibold",
+                  activeDay === day ? "text-white/90" : "text-text-3"
+                )}>
+                  {label}
+                </div>
+              )}
             </button>
           ))}
         </div>
