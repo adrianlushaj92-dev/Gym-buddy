@@ -87,8 +87,8 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
 
   return (
     <div className="gradient-border hover-lift shadow-elevated overflow-hidden">
-      <div className="bg-white rounded-3xl overflow-hidden">
-        <div className="p-8 border-b border-border/10 bg-gradient-to-br from-white to-bg-1 relative accent-strip">
+      <div className="bg-card rounded-3xl overflow-hidden">
+        <div className="p-8 border-b border-border/10 bg-gradient-card relative accent-strip">
           <div className="flex items-start justify-between">
             <div className="flex items-start space-x-6 pl-4">
               <div 
@@ -188,7 +188,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   "flex items-center space-x-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
                   set.completed 
                     ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
-                    : "bg-white border-border hover:border-border-2 hover:shadow-soft",
+                    : "bg-bg-3 border-border hover:border-border-2 hover:shadow-soft",
                   !set.completed && setIndex > activeSetIndex && "opacity-40",
                   isDropSet && "border-accent-2/50 bg-gradient-to-r from-accent-2/10 to-primary/10"
                 )}

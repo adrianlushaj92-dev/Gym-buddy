@@ -30,7 +30,7 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
   });
 
   return (
-    <nav className="bg-white/95 backdrop-blur-md shadow-soft border-b-2 border-border sticky top-16 z-40">
+    <nav className="bg-bg-2/95 backdrop-blur-md shadow-soft border-b-2 border-border sticky top-16 z-40">
       <div className="container mx-auto px-4 py-2">
         <div className="flex space-x-2">
           {workoutLabels.map(({ day, label, workoutCount }) => (

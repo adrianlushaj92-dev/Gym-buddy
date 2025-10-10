@@ -14,7 +14,7 @@ export function BottomNavigation() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t-2 border-border shadow-elevated px-4 py-3 z-40 mx-2 mb-2 rounded-3xl">
+    <nav className="fixed bottom-0 left-0 right-0 bg-bg-2/95 backdrop-blur-xl border-t-2 border-border shadow-elevated px-4 py-3 z-40 mx-2 mb-2 rounded-3xl">
       <div className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map(({ href, icon: Icon, label }) => (
           <Link key={href} href={href}>
