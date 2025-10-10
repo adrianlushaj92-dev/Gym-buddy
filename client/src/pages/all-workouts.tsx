@@ -7,7 +7,7 @@ import { WorkoutPreview } from "@/components/WorkoutPreview";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import type { WorkoutWithDays } from "@shared/schema";
+import type { WorkoutWithDays, UserSettings } from "@shared/schema";
 
 export default function AllWorkoutsPage() {
   const [, setLocation] = useLocation();
@@ -19,7 +19,7 @@ export default function AllWorkoutsPage() {
   });
 
   // Fetch user settings for maxDays
-  const { data: userSettings } = useQuery({
+  const { data: userSettings } = useQuery<UserSettings>({
     queryKey: ['/api/user-settings']
   });
 
@@ -113,7 +113,7 @@ export default function AllWorkoutsPage() {
   // Add training day
   const addDayMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch('/api/user-settings/add-day', {
+      const response = await fetch('/api/add-training-day', {
         method: 'POST'
       });
       if (!response.ok) {
