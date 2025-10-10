@@ -29,8 +29,6 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     return firstIncompleteSet !== -1 ? firstIncompleteSet : 0;
   });
-  
-  const [showDropSetOption, setShowDropSetOption] = useState(false);
 
   // Fetch personal bests to show PB for this exercise
   const { data: personalBests } = useQuery<PersonalBest[]>({
@@ -41,12 +39,6 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
   const exercisePB = personalBests?.find(pb => pb.exerciseName === exercise.name);
   const pbWeight = exercisePB?.maxWeight || 0;
 
-  // Check if we're on the last regular set (not counting drop sets)
-  // For drop sets, we'll assume the original set count is the minimum of sets length
-  // Since exercises in sessions don't have targetSets, we'll use a different approach
-  const originalSetCount = 3; // Most exercises have 3 sets by default
-  const hasDropSets = exercise.sets.some((_, index) => index >= originalSetCount);
-  const lastRegularSetIndex = Math.min(originalSetCount - 1, exercise.sets.length - 1);
 
   const lastPerformance = exercise.sets
     .filter(set => set.completed && set.reps > 0)
@@ -79,7 +71,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
     }
   };
 
-  // Update active set index when new sets (drop sets) are added
+  // Update active set index when sets change
   useEffect(() => {
     const firstIncompleteSet = exercise.sets.findIndex(set => !set.completed);
     if (firstIncompleteSet !== -1 && firstIncompleteSet !== activeSetIndex) {
@@ -182,7 +174,6 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
         ) : (
           <div className="space-y-3">
             {exercise.sets.map((set, setIndex) => {
-              const isDropSet = setIndex >= originalSetCount;
               return (
               <div
                 key={setIndex}
@@ -191,8 +182,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   set.completed 
                     ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
                     : "bg-bg-3 border-border hover:border-border-2 hover:shadow-soft",
-                  !set.completed && setIndex > activeSetIndex && "opacity-40",
-                  isDropSet && "border-accent-2/50 bg-gradient-to-r from-accent-2/10 to-primary/10"
+                  !set.completed && setIndex > activeSetIndex && "opacity-40"
                 )}
               >
                 {/* Accent line for active/completed sets */}
@@ -212,11 +202,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                       ? "bg-gradient-to-br from-accent to-primary text-white shadow-accent" 
                       : "bg-bg-2 text-text-3 border border-border"
                 )}>
-                  {isDropSet ? (
-                    <span className="text-sm">DROP</span>
-                  ) : (
-                    setIndex + 1
-                  )}
+                  {setIndex + 1}
                 </div>
                 
                 {/* Weight and Reps inputs */}
