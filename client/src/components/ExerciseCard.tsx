@@ -218,67 +218,27 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 <div className="flex-1 grid grid-cols-2 gap-3 items-end">
                   <div>
                     <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Weight (kg)</label>
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
-                        onClick={() => decrementValue(setIndex, 'weight')}
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      >
-                        <Minus className="w-4 h-4" />
-                      </Button>
-                      <Input
-                        type="number"
-                        step="0.25"
-                        value={set.weight === 0 ? '' : set.weight}
-                        placeholder=""
-                        onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                        className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
-                        onClick={() => incrementValue(setIndex, 'weight')}
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      >
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    <Input
+                      type="number"
+                      step="0.25"
+                      value={set.weight === 0 ? '' : set.weight}
+                      placeholder=""
+                      onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
+                      className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      disabled={set.completed || setIndex > activeSetIndex}
+                    />
                   </div>
                   
                   <div>
                     <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Reps</label>
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
-                        onClick={() => decrementValue(setIndex, 'reps')}
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      >
-                        <Minus className="w-4 h-4" />
-                      </Button>
-                      <Input
-                        type="number"
-                        value={set.reps || ''}
-                        onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                        className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        disabled={set.completed || setIndex > activeSetIndex}
-                        placeholder="--"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-9 h-9 p-0 rounded-xl hover:bg-primary/10 hover:text-primary transition-all"
-                        onClick={() => incrementValue(setIndex, 'reps')}
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      >
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
+                    <Input
+                      type="number"
+                      value={set.reps || ''}
+                      onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
+                      className="block h-10 w-20 px-0 py-0 text-center leading-[2.5rem] text-base font-bold rounded-xl border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      disabled={set.completed || setIndex > activeSetIndex}
+                      placeholder="--"
+                    />
                   </div>
                 </div>
                 
