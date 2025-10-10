@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  /* Dark surfaces with depth */
-  --bg-1: hsl(0, 0%, 6%);
-  --bg-2: hsl(0, 0%, 10%);
-  --bg-3: hsl(0, 0%, 15%);
+  /* Dark surfaces with depth - layered blacks */
+  --bg-1: hsl(0, 0%, 5%);
+  --bg-2: hsl(0, 0%, 12%);
+  --bg-3: hsl(0, 0%, 18%);
   
   /* Light typography for dark mode */
   --text-1: hsl(0, 0%, 98%);
@@ -24,8 +24,8 @@
   --warning: hsl(38, 92%, 60%);
   
   /* Dark mode borders and effects */
-  --border-1: hsl(0, 0%, 20%);
-  --border-2: hsl(0, 0%, 25%);
+  --border-1: hsl(0, 0%, 22%);
+  --border-2: hsl(0, 0%, 28%);
   --shadow-ambience: hsla(75, 85%, 55%, 0.25);
   --focus-glow: hsla(75, 85%, 55%, 0.5);
   
