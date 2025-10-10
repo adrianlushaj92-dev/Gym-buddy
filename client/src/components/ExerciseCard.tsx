@@ -173,102 +173,99 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
           </div>
         ) : (
           <div className="space-y-3">
-            {exercise.sets.map((set, setIndex) => {
-              return (
-              <div key={setIndex} className="space-y-2">
-                <div
-                  className={cn(
-                    "flex items-center gap-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
-                    set.completed 
-                      ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
-                      : "bg-bg-3 border-border hover:border-border-2 hover:shadow-soft",
-                    !set.completed && setIndex > activeSetIndex && "opacity-40"
-                  )}
-                >
-                  {/* Accent line for active/completed sets */}
-                  {(set.completed || setIndex === activeSetIndex) && (
-                    <div className={cn(
-                      "absolute left-0 top-0 bottom-0 w-1",
-                      set.completed ? "bg-gradient-to-b from-primary to-success" : "bg-gradient-to-b from-accent to-accent-2"
-                    )} />
-                  )}
-                  
-                  {/* Set number */}
+            {exercise.sets.map((set, setIndex) => (
+              <div
+                key={setIndex}
+                className={cn(
+                  "flex items-center gap-4 p-5 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden",
+                  set.completed 
+                    ? "bg-gradient-to-r from-primary/5 to-primary/10 border-primary/40 shadow-soft" 
+                    : "bg-bg-3 border-border hover:border-border-2 hover:shadow-soft",
+                  !set.completed && setIndex > activeSetIndex && "opacity-40"
+                )}
+              >
+                {/* Accent line for active/completed sets */}
+                {(set.completed || setIndex === activeSetIndex) && (
                   <div className={cn(
-                    "w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shadow-soft transition-all duration-300 flex-shrink-0",
-                    set.completed 
-                      ? "bg-gradient-accent text-white shadow-glow" 
-                      : setIndex === activeSetIndex 
-                        ? "bg-gradient-to-br from-accent to-primary text-white shadow-accent" 
-                        : "bg-bg-2 text-text-3 border border-border"
-                  )}>
-                    {setIndex + 1}
+                    "absolute left-0 top-0 bottom-0 w-1",
+                    set.completed ? "bg-gradient-to-b from-primary to-success" : "bg-gradient-to-b from-accent to-accent-2"
+                  )} />
+                )}
+                
+                {/* Set number */}
+                <div className={cn(
+                  "w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black shadow-soft transition-all duration-300 flex-shrink-0",
+                  set.completed 
+                    ? "bg-gradient-accent text-white shadow-glow" 
+                    : setIndex === activeSetIndex 
+                      ? "bg-gradient-to-br from-accent to-primary text-white shadow-accent" 
+                      : "bg-bg-2 text-text-3 border border-border"
+                )}>
+                  {setIndex + 1}
+                </div>
+                
+                {/* Weight and Reps inputs */}
+                <div className="flex-1 flex gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Weight</label>
+                    <Input
+                      type="number"
+                      step="0.25"
+                      value={set.weight === 0 ? '' : set.weight}
+                      placeholder=""
+                      onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
+                      className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      disabled={set.completed || setIndex > activeSetIndex}
+                    />
                   </div>
                   
-                  {/* Weight and Reps inputs */}
-                  <div className="flex-1 flex gap-3">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Weight</label>
-                      <Input
-                        type="number"
-                        step="0.25"
-                        value={set.weight === 0 ? '' : set.weight}
-                        placeholder=""
-                        onChange={(e) => onSetUpdate(setIndex, 'weight', parseFloat(e.target.value) || 0)}
-                        className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        disabled={set.completed || setIndex > activeSetIndex}
-                      />
-                    </div>
-                    
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Reps</label>
-                      <Input
-                        type="number"
-                        value={set.reps || ''}
-                        onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
-                        className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        disabled={set.completed || setIndex > activeSetIndex}
-                        placeholder="--"
-                      />
-                    </div>
-                  </div>
-                  
-                  {/* Check button */}
-                  <div className="flex-shrink-0">
-                    <Button
-                      size="sm"
-                      className={cn(
-                        "w-9 h-9 p-0 rounded-xl shadow-soft transition-all duration-300",
-                        set.completed
-                          ? "bg-gradient-to-br from-success to-success/80 text-white shadow-glow"
-                          : setIndex === activeSetIndex
-                            ? "bg-gradient-accent text-white hover:shadow-glow hover:scale-105"
-                            : "bg-bg-1 text-text-3 border border-border"
-                      )}
-                      onClick={() => handleSetComplete(setIndex)}
-                      disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
-                    >
-                      <Check className="w-4 h-4" />
-                    </Button>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-text-3 uppercase tracking-wide">Reps</label>
+                    <Input
+                      type="number"
+                      value={set.reps || ''}
+                      onChange={(e) => onSetUpdate(setIndex, 'reps', parseInt(e.target.value) || 0)}
+                      className="block h-9 w-16 px-0 py-0 text-center leading-9 text-sm font-bold rounded-lg border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      disabled={set.completed || setIndex > activeSetIndex}
+                      placeholder="--"
+                    />
                   </div>
                 </div>
                 
-                {/* Add Drop Set Button */}
-                {onAddDropSet && (
+                {/* Check button */}
+                <div className="flex-shrink-0">
                   <Button
-                    variant="outline"
                     size="sm"
-                    onClick={onAddDropSet}
-                    className="w-full h-8 bg-bg-2/50 border-border/50 hover:bg-primary/10 hover:border-primary/50 text-text-2 hover:text-primary transition-all duration-200"
-                    data-testid={`button-add-drop-set-${setIndex}`}
+                    className={cn(
+                      "w-9 h-9 p-0 rounded-xl shadow-soft transition-all duration-300",
+                      set.completed
+                        ? "bg-gradient-to-br from-success to-success/80 text-white shadow-glow"
+                        : setIndex === activeSetIndex
+                          ? "bg-gradient-accent text-white hover:shadow-glow hover:scale-105"
+                          : "bg-bg-1 text-text-3 border border-border"
+                    )}
+                    onClick={() => handleSetComplete(setIndex)}
+                    disabled={set.completed || setIndex > activeSetIndex || set.reps === 0}
                   >
-                    <Plus className="w-3 h-3 mr-1" />
-                    <span className="text-xs font-semibold">Add Drop Set</span>
+                    <Check className="w-4 h-4" />
                   </Button>
-                )}
+                </div>
               </div>
-            )})}
+            ))}
 
+            {/* Add Drop Set Button - only show after last set */}
+            {onAddDropSet && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onAddDropSet}
+                className="w-full h-10 bg-bg-2/50 border-border/50 hover:bg-primary/10 hover:border-primary/50 text-text-2 hover:text-primary transition-all duration-200"
+                data-testid="button-add-drop-set"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                <span className="text-sm font-semibold">Add Drop Set</span>
+              </Button>
+            )}
           </div>
         )}
       </div>
