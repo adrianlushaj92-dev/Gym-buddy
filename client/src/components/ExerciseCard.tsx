@@ -267,36 +267,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                 </div>
               </div>
             )})}
-            
-            {/* Drop Set Button - Only show when clicked after last regular set is completed */}
-            {isUnlocked && onAddDropSet && exercise.sets[lastRegularSetIndex]?.completed && !hasDropSets && (
-              <div className="mt-4 pt-4 border-t-2 border-dashed border-border">
-                {!showDropSetOption ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowDropSetOption(true)}
-                    className="w-full flex items-center justify-center space-x-2 py-3 rounded-xl text-text-3 hover:text-accent-2 hover:bg-accent-2/10 transition-all duration-300"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span className="text-sm font-semibold">Add Drop Set</span>
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      onAddDropSet(exercise.id);
-                      setShowDropSetOption(false);
-                    }}
-                    className="w-full flex items-center justify-center space-x-3 py-6 rounded-2xl bg-gradient-to-r from-accent-2/5 to-primary/5 border-2 border-accent-2/30 text-accent-2 font-bold hover:from-accent-2/15 hover:to-primary/15 hover:border-accent-2/50 hover:shadow-soft transition-all duration-300"
-                  >
-                    <ChevronDown className="w-5 h-5" />
-                    <span className="text-base">Confirm Drop Set</span>
-                  </Button>
-                )}
-              </div>
-            )}
+
           </div>
         )}
       </div>
