@@ -215,7 +215,7 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   )}
                 </div>
                 
-                <div className="flex-1 grid grid-cols-2 gap-3">
+                <div className="flex-1 grid grid-cols-2 gap-3 items-end">
                   <div>
                     <label className="text-xs font-bold text-text-3 mb-2 block uppercase tracking-wide">Weight (kg)</label>
                     <div className="flex items-center space-x-2">
