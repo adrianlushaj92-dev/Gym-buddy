@@ -242,11 +242,11 @@ export function ExerciseCard({ exercise, isUnlocked, onSetComplete, onSetUpdate,
                   </div>
                 </div>
                 
-                <div className="flex items-center space-x-2">
+                <div className="flex items-end space-x-2">
                   <Button
                     size="sm"
                     className={cn(
-                      "w-12 h-12 p-0 rounded-2xl shadow-soft transition-all duration-300",
+                      "w-10 h-10 p-0 rounded-2xl shadow-soft transition-all duration-300",
                       set.completed
                         ? "bg-gradient-to-br from-success to-success/80 text-white shadow-glow"
                         : setIndex === activeSetIndex
