@@ -51,14 +51,14 @@ export function WorkoutTabs({ activeDay, onDaySelect, workouts, maxDays = 3 }: W
               
               <div className={cn(
                 "text-sm font-black tracking-wide",
-                activeDay === day ? "text-white" : "text-text-2"
+                activeDay === day ? "text-black" : "text-text-2"
               )}>
                 DAY {day}
               </div>
               {label && (
                 <div className={cn(
                   "text-xs mt-1 font-semibold",
-                  activeDay === day ? "text-white/90" : "text-text-3"
+                  activeDay === day ? "text-black/90" : "text-text-3"
                 )}>
                   {label}
                 </div>
